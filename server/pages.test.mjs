@@ -31,8 +31,8 @@ test('the webinar page carries Event data until the webinar has started', () => 
   const past = { ...site, webinar: { ...webinar, start: '2020-01-01T10:00:00+01:00' } };
   assert.doesNotMatch(headFor('/webinar', past).head, /"@type":"Event"/);
   const e = webinarEvent(webinar, 'https://w3t.se');
-  assert.equal(e.startDate, '2026-12-08T16:30:00+01:00');
-  assert.equal(e.endDate, '2026-12-08T16:15:00.000Z');
+  assert.equal(e.startDate, '2026-12-21T16:30:00+01:00');
+  assert.equal(e.endDate, '2026-12-21T16:15:00.000Z');
   assert.equal(e.location.url, 'https://w3t.se/webinar');
 });
 
