@@ -85,7 +85,19 @@
             "  - clean: drop-pii"
             "  - enrich: customer-360"
             "  - score: churn-model:v7"
-            "sink:    warehouse.orders_scored"]}])
+            "sink:    warehouse.orders_scored"]}
+   {:tag "Consultants"
+    :title "Certified Kubernetes engineers, when you need them"
+    :body ["Hiring a platform engineer takes months. Through our vetted partner network we have access to certified Kubernetes consultants who can join your team while you recruit, or for as long as you need them."
+           "We vet every consultant ourselves, and we stay involved for the whole assignment."]
+    :chips ["Platform engineering" "Certified Kubernetes" "Vetted by W3T"]
+    :panel-title "request.yaml"
+    :panel ["role:      senior platform engineer"
+            "stack:     kubernetes, gitops, terraform"
+            "location:  stockholm · hybrid"
+            "start:     as soon as possible"
+            ""
+            "→ vetted profiles from our partner network"]}])
 
 (defn Service [{:keys [s flip]}]
   #jsx [:div {:class (if flip "svc flip" "svc")}
