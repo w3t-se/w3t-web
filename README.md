@@ -110,7 +110,7 @@ For anything else (the recording), send to the list address in Mailgun.
 ## Book a call
 
 Set `hubspot-meetings-url` in `src/main/config.cljs` to your HubSpot meetings
-link. Until then `/book` shows email and phone.
+link. Until then `/book` shows the email address.
 
 ## Build and deploy
 

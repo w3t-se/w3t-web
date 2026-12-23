@@ -24,5 +24,4 @@
            #jsx [:div {:class "booking-fallback"}
                  [:p {} "Email us and we'll find a time:"]
                  [:p {:class "contact-lines"}
-                  [:a {:href (str "mailto:" config/email)} config/email]
-                  [:a {:href (str "tel:" config/phone-e164)} config/phone]]])]])
+                  [:a {:href (str "mailto:" config/email)} config/email]]])]])

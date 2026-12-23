@@ -152,8 +152,7 @@
          [:p {:class "lead"} "Tell us where you are today. We'll tell you what the first month looks like."]
          [A {:class "btn btn-accent" :href "/book"} "Book a call" [Arrow]]
          [:p {:class "contact-lines"}
-          [:a {:href (str "mailto:" config/email)} config/email]
-          [:a {:href (str "tel:" config/phone-e164)} config/phone]]]])
+          [:a {:href (str "mailto:" config/email)} config/email]]]])
 
 (defn Footer []
   #jsx [:footer {}
