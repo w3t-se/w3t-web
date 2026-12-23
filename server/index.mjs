@@ -6,8 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sirv from 'sirv';
 import { createMailer } from './mailer.mjs';
+import { createHubspot, hubspotSubmission } from './hubspot.mjs';
 import {
-  validateSignup, webinarInvite, confirmationEmail, notificationEmail, rateLimiter,
+  validateSignup, webinarInvite, confirmationEmail, notificationEmail, rateLimiter, CONSENT_TEXT,
 } from './signup.mjs';
 import { headFor, renderPage, robotsTxt, sitemapXml } from './pages.mjs';
 
@@ -23,9 +24,11 @@ const webinar = {
   joinUrl: process.env.WEBINAR_JOIN_URL || '',
 };
 const mailer = createMailer();
+const hubspot = createHubspot();
 const allow = rateLimiter({ max: 5, windowMs: 10 * 60 * 1000 });
 
 if (!mailer) console.warn('MAILGUN_API_KEY is not set: webinar signups answer 503');
+if (!hubspot) console.warn('HUBSPOT_PORTAL_ID or HUBSPOT_FORM_GUID is not set: signups are not sent to HubSpot');
 
 // index.html as built; each route gets its own head from pages.mjs.
 const indexHtml = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
@@ -118,6 +121,13 @@ async function signup(req, res) {
     return json(res, 502, { error: 'We could not register you just now. Try again, or email info@w3t.se.' });
   }
 
+  // HubSpot is a copy for the CRM: the person is registered once Mailgun
+  // has them, so a HubSpot failure is logged, not shown to them.
+  if (hubspot) {
+    const hutk = typeof body.hutk === 'string' ? body.hutk : '';
+    hubspot.submit(hubspotSubmission(s, { siteUrl: SITE_URL, hutk, ipAddress: clientIp(req), consentText: CONSENT_TEXT, webinar }))
+      .catch((err) => console.error('hubspot submit failed:', err?.message || err));
+  }
   if (NOTIFY_TO) {
     mailer.send({ to: NOTIFY_TO, ...notificationEmail(webinar, s) })
       .catch((err) => console.error('notification failed:', err?.message || err));

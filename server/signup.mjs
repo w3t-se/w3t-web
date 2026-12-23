@@ -5,6 +5,9 @@ import { createEvent } from 'ics';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** The consent checkbox's text, as the form shows it (webinar.cljs). */
+export const CONSENT_TEXT = 'W3T may store my name and email to send me the join link and the recording. I can ask to be removed at any time.';
+
 function text(v, max) {
   return typeof v === 'string' ? v.trim().slice(0, max) : '';
 }
@@ -123,7 +126,7 @@ function button(href, label) {
 
 const UNSUBSCRIBE = 'You get this because you registered for the webinar. <a href="%mailing_list_unsubscribe_url%" style="color:#7a7a85">Unsubscribe</a>';
 
-/** "Tuesday, 8 December 2026, 16:30" in Stockholm time. */
+/** "Thursday, 21 January 2027, 16:30" in Stockholm time. */
 export function formatStart(webinar) {
   const d = new Date(webinar.start);
   const day = d.toLocaleDateString('en-GB', {

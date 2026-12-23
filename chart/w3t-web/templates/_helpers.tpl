@@ -16,6 +16,8 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 - { name: WEBINAR_JOIN_URL, value: {{ .Values.app.webinarJoinUrl | quote }} }
 - { name: MAILGUN_DOMAIN, value: {{ .Values.app.mailgun.domain | quote }} }
 - { name: MAILGUN_URL, value: {{ .Values.app.mailgun.url | quote }} }
+- { name: HUBSPOT_PORTAL_ID, value: {{ .Values.app.hubspot.portalId | quote }} }
+- { name: HUBSPOT_FORM_GUID, value: {{ .Values.app.hubspot.formGuid | quote }} }
 - name: MAILGUN_API_KEY
   valueFrom:
     secretKeyRef:

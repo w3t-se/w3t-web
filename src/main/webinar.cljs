@@ -49,6 +49,15 @@
 
 ;; --- Signup form -------------------------------------------------------------
 
+(defn- hubspot-utk
+  "The HubSpot tracking cookie, if the tracking code has set it (only
+   after the visitor accepts cookies). Lets HubSpot tie the signup to the
+   pages they read before it."
+  []
+  (or (some (fn [c] (let [[k v] (.split (.trim c) "=")] (when (= k "hubspotutk") v)))
+            (.split js/document.cookie ";"))
+      ""))
+
 (defn- post-signup [body]
   (-> (js/fetch "/api/webinar/signup"
                 {:method "POST"
@@ -80,7 +89,7 @@
                  (set-error "")
                  (-> (post-signup {:name (name) :email (email) :company (company) :role (role)
                                    :consent (consent) :website (website)
-                                   :src (source/current)})
+                                   :src (source/current) :hutk (hubspot-utk)})
                      (.then (fn [r]
                               (if (:ok r)
                                 (set-status "done")

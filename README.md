@@ -22,8 +22,8 @@ Routes (`src/main/index.cljs`, `@solidjs/router`):
 | `/webinar` | The webinar, its countdown and the signup form | `webinar.cljs` |
 | `/book` | Book a call (HubSpot Meetings) | `book.cljs` |
 
-- `webinar.json`: the webinar's title, start, agenda and Mailgun list. The site
-  and the server both read it, so the date lives here only.
+- `webinar.json`: the webinar's title, start, agenda, Mailgun list and HubSpot
+  properties. The site and the server both read it, so the date lives here only.
 - `src/main/config.cljs`: the HubSpot Meetings link and contact details.
 - `src/main/typewriter.cljs`: the hero's typewriter, using `typed.js`.
 - The countdown is a Sqeave `defc` whose state is in the store under
@@ -47,6 +47,34 @@ letters, digits and dashes, up to 40 characters; anything else is dropped.
 Spam handling is a honeypot field and 5 signups per IP per 10 minutes. After
 the start time the endpoint answers 410. Without a Mailgun key it answers 503
 and the form says to email info@w3t.se.
+
+### HubSpot
+
+Each signup is also submitted to a HubSpot form through the Forms API
+(`server/hubspot.mjs`), after Mailgun has it; a HubSpot failure is logged and
+the person is still registered. HubSpot creates or updates the contact by
+email (first and last name, company, job title) and records the submission,
+with `/webinar?src=<tag>` as the page, so lists and workflows can start from
+"submitted the webinar form". No token: set `app.hubspot.formGuid` (and
+`portalId`) in `chart/w3t-web/values.yaml`. Empty, nothing goes to HubSpot.
+`HUBSPOT_DRY_RUN=1` logs the submission instead.
+
+Each webinar has its own contact properties in HubSpot, named in
+`webinar.json` under `hubspot`: the signup sets `statusProperty` (e.g.
+`webinar_21jan_status`) to Registered and `sourceProperty` to the `?src=`
+tag. The form in HubSpot needs the fields email, firstname, lastname, company
+and jobtitle, plus those two as hidden fields. For a new webinar, create its
+properties in HubSpot, put their names in `webinar.json`, and add them to the
+form as hidden fields.
+
+LinkedIn outreach: send each person a tagged link such as
+`w3t.se/webinar?src=li-dm`, and set their status to Invited, "invited via" to
+LinkedIn message and "invited on" to the date. A signup through that link then
+shows `li-dm` as its source. The signup sends the `hubspotutk` cookie when it exists, which ties
+the contact to their page views; it exists only where the HubSpot tracking
+code runs.
+
+The consent tick covers the join link and the recording, not marketing email.
 
 ### The join link
 
