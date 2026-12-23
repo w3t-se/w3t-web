@@ -5,7 +5,7 @@
 # artifact: /out
 #
 # Builds the site (Sqeave: squint-cljs + SolidJS, bundled by Vite), tests
-# the signup server, and stages both under /out/app for .w8s/image.yaml:
+# the highlighter and the signup server, and stages both under /out/app for .w8s/image.yaml:
 #   /app/public        the built site
 #   /app/server        the Node server and its production dependencies
 #   /app/webinar.json  the webinar's details, read by site and server
@@ -13,6 +13,7 @@ set -eu
 cd /workspace
 
 npm ci --no-audit --no-fund
+npm test
 npx vite build
 
 cd server

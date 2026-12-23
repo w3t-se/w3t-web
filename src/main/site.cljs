@@ -5,6 +5,7 @@
             ["./typewriter.cljs" :refer [Typewriter]]
             ["./starfield.cljs" :refer [Starfield]]
             ["./webinar.cljs" :refer [Countdown short-title]]
+            ["./highlight.cljs" :refer [highlight]]
             ["./config.cljs" :as config]))
 
 (defn Arrow []
@@ -57,6 +58,7 @@
     :body ["Deploy Kubernetes at speed and manage your platforms across any environment, using your current container platform or one of our enterprise partner solutions."]
     :chips ["Bare metal" "VMware exit" "OpenShift"]
     :panel-title "kubectl get nodes"
+    :lang "output"
     :panel ["NAME        STATUS   ROLES           VERSION"
             "metal-01    Ready    control-plane   v1.33.4"
             "metal-02    Ready    control-plane   v1.33.4"
@@ -68,6 +70,7 @@
     :body ["We have long-standing experience building efficient software factories that bridge technology and teams, and adapting the development process to your organization."]
     :chips ["GitOps" "Policy as code" "Supply chain"]
     :panel-title "pipeline · main · 4f2a91c"
+    :lang "output"
     :panel ["✓ 10-test.sh        unit tests      38s"
             "✓ 20-scan.sh        image scan      12s"
             "✓ 30-build.sh       build image     54s"
@@ -80,6 +83,7 @@
            "Data needs to flow efficiently and securely, and be accessible in the right place at the right time."]
     :chips ["Data pipelines" "Model serving" "Integrations"]
     :panel-title "flow.yaml"
+    :lang "yaml"
     :panel ["source:  erp.orders        # every 5 min"
             "steps:"
             "  - clean: drop-pii"
@@ -92,6 +96,7 @@
            "We vet every consultant ourselves, and we stay involved for the whole assignment."]
     :chips ["Platform engineering" "Certified Kubernetes" "Vetted by W3T"]
     :panel-title "request.yaml"
+    :lang "yaml"
     :panel ["role:      senior platform engineer"
             "stack:     kubernetes, gitops, terraform"
             "location:  stockholm · hybrid"
@@ -103,7 +108,7 @@
   #jsx [:div {:class (if flip "svc flip" "svc")}
         [:figure {:class "panel" :aria-hidden "true"}
          [:figcaption {} (:panel-title s)]
-         [:pre {} (.join (:panel s) "\n")]]
+         [:pre {:innerHTML (highlight (.join (:panel s) "\n") (:lang s))}]]
         [:div {:class "svc-text"}
          [:span {:class "pill"} (:tag s)]
          [:h3 {} (:title s)]

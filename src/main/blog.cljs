@@ -6,6 +6,7 @@
   (:require ["solid-js" :refer [createResource createEffect]]
             ["@solidjs/router" :refer [A useParams]]
             ["marked" :refer [marked]]
+            ["./highlight.cljs" :refer [highlight]]
             ["../../resources/public/blogs/index.json$default" :as posts]))
 
 (defn- format-date [d]
@@ -13,6 +14,11 @@
 
 (defn- find-post [slug]
   (some (fn [p] (when (= slug (:slug p)) p)) posts))
+
+(.use marked
+      {:renderer
+       {:code (fn [{:keys [text lang]}]
+                (str "<pre><code>" (highlight text (first (.split (or lang "") " "))) "</code></pre>\n"))}})
 
 (defn- fetch-post
   "The post's Markdown as HTML. Posts are our own files, so the HTML is

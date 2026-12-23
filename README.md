@@ -25,6 +25,9 @@ Routes (`src/main/index.cljs`, `@solidjs/router`):
 - `webinar.json`: the webinar's title, start, agenda, Mailgun list and HubSpot
   properties. The site and the server both read it, so the date lives here only.
 - `src/main/config.cljs`: the HubSpot Meetings link and contact details.
+- `src/main/highlight.cljs`: syntax highlighting for YAML, Bash and
+  Clojure(Script)/Squint, used by blog posts (name the language on the code
+  fence) and the home page's panels (`:lang`). `npm test` tests it.
 - `src/main/typewriter.cljs`: the hero's typewriter, using `typed.js`.
 - The countdown is a Sqeave `defc` whose state is in the store under
   `[:webinar/id 0]`, shared by the home page and `/webinar`.

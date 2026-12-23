@@ -237,3 +237,12 @@ footer a:hover { color: var(--accent); }
 .prose pre code { background: none; border: 0; padding: 0; font-size: 14px; line-height: 1.6; }
 .prose iframe { width: 100%; border: 0; border-radius: 8px; }
 .prose img { max-width: 100%; height: auto; }
+
+/* Syntax highlighting (highlight.cljs), in .prose pre and .panel pre */
+.hl-com { color: #82828d; }
+.hl-key { color: #82aaff; }
+.hl-str { color: #9ad1a3; }
+.hl-num { color: #cfa8ff; }
+.hl-kw { color: var(--accent); }
+.hl-fn { color: #6fd3e0; }
+.hl-pun { color: #8f8f9b; }
