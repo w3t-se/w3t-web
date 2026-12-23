@@ -37,7 +37,12 @@ app:
   # token), which creates or updates the contact. Empty formGuid: off.
   hubspot:
     portalId: "145470136"
-    formGuid: ""
+    # "Webinar signup" in HubSpot: email, firstname, lastname, company,
+    # jobtitle, plus the webinar's properties from webinar.json as hidden
+    # fields. Visitors never see it; the server submits to it.
+    formGuid: 7accd109-270c-400f-9ab2-8ade106a5a4f
+    # The portal is in HubSpot's EU data centre.
+    formsUrl: https://api-eu1.hsforms.com
   mailgun:
     domain: mg.w3t.se
     url: https://api.eu.mailgun.net

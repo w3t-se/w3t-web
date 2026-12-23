@@ -55,8 +55,8 @@ Each signup is also submitted to a HubSpot form through the Forms API
 the person is still registered. HubSpot creates or updates the contact by
 email (first and last name, company, job title) and records the submission,
 with `/webinar?src=<tag>` as the page, so lists and workflows can start from
-"submitted the webinar form". No token: set `app.hubspot.formGuid` (and
-`portalId`) in `chart/w3t-web/values.yaml`. Empty, nothing goes to HubSpot.
+"submitted the webinar form". No token: `app.hubspot` in `chart/w3t-web/values.yaml` holds the portal, the
+form and the EU endpoint. Empty, nothing goes to HubSpot.
 `HUBSPOT_DRY_RUN=1` logs the submission instead.
 
 Each webinar has its own contact properties in HubSpot, named in

@@ -18,6 +18,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 - { name: MAILGUN_URL, value: {{ .Values.app.mailgun.url | quote }} }
 - { name: HUBSPOT_PORTAL_ID, value: {{ .Values.app.hubspot.portalId | quote }} }
 - { name: HUBSPOT_FORM_GUID, value: {{ .Values.app.hubspot.formGuid | quote }} }
+- { name: HUBSPOT_FORMS_URL, value: {{ .Values.app.hubspot.formsUrl | quote }} }
 - name: MAILGUN_API_KEY
   valueFrom:
     secretKeyRef:

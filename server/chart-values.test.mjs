@@ -20,3 +20,8 @@ test('both reminders have a schedule', () => {
   assert.match(value('week') ?? '', /^\S+ \S+ \S+ \S+ \S+$/);
   assert.match(value('day') ?? '', /^\S+ \S+ \S+ \S+ \S+$/);
 });
+
+test('signups go to the HubSpot webinar form in the EU data centre', () => {
+  assert.equal(value('formGuid'), '7accd109-270c-400f-9ab2-8ade106a5a4f');
+  assert.equal(value('formsUrl'), 'https://api-eu1.hsforms.com');
+});
