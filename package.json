@@ -12,6 +12,7 @@
   "dependencies": {
     "@solidjs/router": "^1.0.0",
     "@w3t-ab/sqeave": "0.7.2",
+    "marked": "^15.0.12",
     "solid-js": "^1.9.12",
     "typed.js": "^2.1.0"
   },

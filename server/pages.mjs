@@ -2,7 +2,12 @@
 // sitemap. The site renders in the browser, so the server fills in the
 // head of index.html for each route; everything else stays client-side.
 
-export function pages(webinar) {
+export function pages(webinar, posts = []) {
+  const blog = Object.fromEntries(posts.map((post) => [`/blog/${post.slug}`, {
+    title: `${post.title} | W3T blog`,
+    description: post.summary,
+    post,
+  }]));
   return {
     '/': {
       title: 'W3T | Your Kubernetes, DevOps and operations partner',
@@ -16,6 +21,11 @@ export function pages(webinar) {
       title: 'Book a call | W3T',
       description: 'Book a 30-minute call with W3T about Kubernetes, VMware exits or platform engineering.',
     },
+    '/blog': {
+      title: 'Blog | W3T',
+      description: 'Case studies, products and notes from W3T: Kubernetes, OpenShift, platform engineering and w8s.cloud.',
+    },
+    ...blog,
   };
 }
 
@@ -60,9 +70,22 @@ export function webinarEvent(webinar, siteUrl) {
   };
 }
 
+export function blogPosting(post, siteUrl) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.summary,
+    datePublished: post.date,
+    url: `${siteUrl}/blog/${post.slug}`,
+    author: { '@type': 'Organization', name: 'W3T', url: `${siteUrl}/` },
+    publisher: { '@type': 'Organization', name: 'W3T', url: `${siteUrl}/` },
+  };
+}
+
 // The head tags for one path. `null` page means a 404: noindex, no canonical.
-export function headFor(path, { siteUrl, webinar }) {
-  const page = pages(webinar)[path];
+export function headFor(path, { siteUrl, webinar, posts = [] }) {
+  const page = pages(webinar, posts)[path];
   if (!page) {
     return { status: 404, head: '<title>Page not found | W3T</title>\n<meta name="robots" content="noindex">' };
   }
@@ -71,7 +94,7 @@ export function headFor(path, { siteUrl, webinar }) {
     `<title>${escapeHtml(page.title)}</title>`,
     `<meta name="description" content="${escapeHtml(page.description)}">`,
     `<link rel="canonical" href="${url}">`,
-    `<meta property="og:type" content="website">`,
+    `<meta property="og:type" content="${page.post ? 'article' : 'website'}">`,
     `<meta property="og:site_name" content="W3T">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:title" content="${escapeHtml(page.title)}">`,
@@ -79,6 +102,7 @@ export function headFor(path, { siteUrl, webinar }) {
     `<meta name="twitter:card" content="summary">`,
   ];
   if (path === '/') tags.push(jsonLd(organization(siteUrl)));
+  if (page.post) tags.push(jsonLd(blogPosting(page.post, siteUrl)));
   if (path === '/webinar' && new Date(webinar.start).getTime() > Date.now()) {
     tags.push(jsonLd(webinarEvent(webinar, siteUrl)));
   }
@@ -97,8 +121,8 @@ export function robotsTxt(siteUrl) {
   return `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
 }
 
-export function sitemapXml(siteUrl, webinar) {
-  const urls = Object.keys(pages(webinar))
+export function sitemapXml(siteUrl, webinar, posts = []) {
+  const urls = Object.keys(pages(webinar, posts))
     .map((p) => `  <url><loc>${siteUrl}${p}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }

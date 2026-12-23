@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "w8s-cloud",
+    "date": "2026-12-23",
+    "tag": "Product",
+    "title": "w8s.cloud: one control plane for the Kubernetes clusters you already run",
+    "summary": "One Helm command per cluster, standard HTTPRoutes as public hostnames, Services across clusters and builds in your own cluster. No VPN, no open ports, no cloud credentials."
+  },
+  {
+    "slug": "sqeave",
+    "date": "2024-11-11",
+    "tag": "Development",
+    "title": "Introducing Sqeave, a squint-cljs framework for SolidJS",
+    "summary": "Sqeave combines ClojureScript, through squint-cljs, with SolidJS's fine-grained reactivity. This website is built with it."
+  },
+  {
+    "slug": "ethcc7",
+    "date": "2024-06-07",
+    "tag": "Event",
+    "title": "Going to Brussels for EthCC[7]",
+    "summary": "The Ethereum community is still going strong, this year in Brussels."
+  },
+  {
+    "slug": "lf",
+    "date": "2024-04-01",
+    "tag": "Case",
+    "title": "Packaging one of Sweden's most used insurance platforms to run on OpenShift",
+    "summary": "Containerizing Lumera for a large insurance company to speed up test automation and environment management."
+  },
+  {
+    "slug": "agronod",
+    "date": "2022-12-12",
+    "tag": "Case",
+    "title": "Migrating an OpenShift platform from Azure to a Swedish cloud",
+    "summary": "Moving a client's OpenShift platform so that all data and operations stay within Sweden."
+  },
+  {
+    "slug": "primekey",
+    "date": "2021-11-01",
+    "tag": "Case",
+    "title": "A release automation flow for a public key infrastructure company",
+    "summary": "Our client, a leader in PKI products for almost two decades, was ready to modernize their development practices with a focus on automation. We proposed advancing their adoption of Kubernetes to improve their release automation flow."
+  }
+]

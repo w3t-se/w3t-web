@@ -5,6 +5,7 @@
             ["./site.cljs" :refer [Layout Home]]
             ["./webinar.cljs" :refer [WebinarPage]]
             ["./book.cljs" :refer [BookPage]]
+            ["./blog.cljs" :refer [BlogIndex BlogPost]]
             ["./source.cljs" :as source]
             ["./styles.css"])
   (:require-macros [sqeave :refer [defc]]))
@@ -21,6 +22,8 @@
         [Route {:path "/" :component Home}]
         [Route {:path "/webinar" :component WebinarPage}]
         [Route {:path "/book" :component BookPage}]
+        [Route {:path "/blog" :component BlogIndex}]
+        [Route {:path "/blog/:slug" :component BlogPost}]
         [Route {:path "*404" :component NotFound}]])
 
 (source/capture!)

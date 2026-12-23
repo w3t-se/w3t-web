@@ -18,7 +18,8 @@
          [:ul {}
           [:li {:class "hide-sm"} [A {:href "/#services"} "Services"]]
           [:li {:class "hide-sm"} [A {:href "/webinar" :activeClass "nav-current"} "Webinar"]]
-          [:li {:class "hide-sm"} [A {:href "/#work"} "Blog"]]
+          [:li {:class "hide-sm"} [A {:href "/blog" :activeClass "nav-current"} "Blog"]]
+          [:li {:class "hide-sm"} [:a {:href "https://w8s.cloud" :target "_blank" :rel "noopener"} "w8s.cloud"]]
           [:li {} [A {:class "btn btn-accent" :href "/book"} "Book a call"]]]]])
 
 ;; --- Hero --------------------------------------------------------------------
@@ -112,13 +113,23 @@
 
 (def work
   [{:who "Länsförsäkringar" :title "Containerizing a core insurance platform"
-    :body "Moved a legacy application onto containers and Kubernetes, so releases became routine instead of events."}
+    :body "Moved a legacy application onto containers and Kubernetes, so releases became routine instead of events."
+    :href "/blog/lf"}
    {:who "PrimeKey / Keyfactor" :title "A software factory for PKI products"
-    :body "CI with Jenkins, packaging with Helm, and a release flow the whole team could run."}
+    :body "CI with Jenkins, packaging with Helm, and a release flow the whole team could run."
+    :href "/blog/primekey"}
    {:who "Agronod" :title "Data sovereignty by design"
-    :body "A secure platform for agricultural data, built around who owns the data and where it may go."}
+    :body "A secure platform for agricultural data, built around who owns the data and where it may go."
+    :href "/blog/agronod"}
    {:who "Open source" :title "Sqeave"
-    :body "Our SolidJS and squint-cljs framework. This site is built with it."}])
+    :body "Our SolidJS and squint-cljs framework. This site is built with it."
+    :href "/blog/sqeave"}
+   {:who "w8s.cloud" :title "One control plane for all your clusters"
+    :body "Our product: connect the Kubernetes clusters you already run, publish routes and build in your own cluster."
+    :href "/blog/w8s-cloud"}
+   {:who "Blog" :title "All posts"
+    :body "Case studies, products and what we are working on."
+    :href "/blog"}])
 
 (defn Work []
   #jsx [:section {:class "band" :id "work"}
@@ -127,10 +138,11 @@
           [:span {:class "pill"} "Work"]
           [:h2 {} "What we have built"]]
          [:div {:class "work"}
-          (mapv (fn [w] #jsx [:article {}
+          (mapv (fn [w] #jsx [A {:class "work-card" :href (:href w)}
                               [:span {:class "who"} (:who w)]
                               [:h3 {} (:title w)]
-                              [:p {} (:body w)]])
+                              [:p {} (:body w)]
+                              [:span {:class "more"} "Read more →"]])
                 work)]]])
 
 (defn Contact []
@@ -147,7 +159,10 @@
   #jsx [:footer {}
         [:div {:class "wrap"}
          [:span {} "© 2026 W3T AB"]
-         [:a {:href "https://github.com/w3t-se"} "GitHub"]]])
+         [:span {:class "footer-links"}
+          [A {:href "/blog"} "Blog"]
+          [:a {:href "https://w8s.cloud" :target "_blank" :rel "noopener"} "w8s.cloud"]
+          [:a {:href "https://github.com/w3t-se"} "GitHub"]]]])
 
 (defn Home []
   #jsx [:<>

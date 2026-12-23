@@ -5,7 +5,8 @@ import { headFor, renderPage, robotsTxt, sitemapXml, webinarEvent } from './page
 
 const webinar = JSON.parse(fs.readFileSync(new URL('../webinar.json', import.meta.url), 'utf8'));
 const index = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const site = { siteUrl: 'https://w3t.se', webinar };
+const posts = JSON.parse(fs.readFileSync(new URL('../resources/public/blogs/index.json', import.meta.url), 'utf8'));
+const site = { siteUrl: 'https://w3t.se', webinar, posts };
 
 test('each page gets one title, one description and a canonical link', () => {
   for (const p of ['/', '/webinar', '/book']) {
@@ -45,4 +46,18 @@ test('robots.txt points at the sitemap, which lists every page', () => {
   assert.match(robotsTxt('https://w3t.se'), /^Sitemap: https:\/\/w3t\.se\/sitemap\.xml$/m);
   const xml = sitemapXml('https://w3t.se', webinar);
   for (const p of ['/', '/webinar', '/book']) assert.ok(xml.includes(`<loc>https://w3t.se${p}</loc>`), p);
+});
+
+test('the blog and every post are pages; each post has a Markdown file and BlogPosting data', () => {
+  assert.equal(headFor('/blog', site).status, 200);
+  assert.ok(posts.length > 0);
+  for (const post of posts) {
+    assert.ok(fs.existsSync(new URL(`../resources/public/blogs/${post.slug}.md`, import.meta.url)), post.slug);
+    const { status, head } = headFor(`/blog/${post.slug}`, site);
+    assert.equal(status, 200, post.slug);
+    assert.match(head, /<meta property="og:type" content="article">/);
+    assert.match(head, /"@type":"BlogPosting"/);
+  }
+  const xml = sitemapXml('https://w3t.se', webinar, posts);
+  assert.ok(xml.includes('<loc>https://w3t.se/blog/w8s-cloud</loc>'));
 });
