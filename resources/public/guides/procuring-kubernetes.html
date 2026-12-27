@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Procuring a Kubernetes platform — a buyer's guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --ink:#121214; --body:#2e2e34; --muted:#6b6b75; --line:#d9d9e0; --rule:#ebebf0;
+    --accent:#f9a31a; --signal:#2f6bff; --bg:#000000; --tint:#fdf4e4;
+    --font-logo:"Montserrat",Arial Black,sans-serif;
+    --font-body:"Plus Jakarta Sans",system-ui,sans-serif;
+    --font-mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  @page{ size:A4; margin:17mm 16mm 16mm; }
+  @page :first{ margin:0; }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:var(--font-body); color:var(--body);
+    font-size:9.6pt; line-height:1.52; -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  h1,h2,h3,h4{ font-family:var(--font-logo); color:var(--ink); margin:0; }
+  p{ margin:0 0 7pt; }
+  a{ color:var(--ink); text-decoration:none; }
+  strong{ color:var(--ink); font-weight:700; }
+  .mono{ font-family:var(--font-mono); font-size:8.4pt; }
+
+  /* ---------- Cover ---------- */
+  .cover{
+    background:var(--bg); color:#fff; height:297mm; padding:24mm 20mm 18mm;
+    display:flex; flex-direction:column; page-break-after:always; position:relative; overflow:hidden;
+  }
+  .cover::after{
+    content:""; position:absolute; right:-70mm; top:-70mm; width:170mm; height:170mm;
+    border-radius:50%; border:1px solid rgba(249,163,26,.26);
+  }
+  .cover::before{
+    content:""; position:absolute; right:-40mm; bottom:-80mm; width:150mm; height:150mm;
+    border-radius:50%; border:1px solid rgba(255,255,255,.07);
+  }
+  .wordmark{ font-family:var(--font-logo); font-weight:900; font-size:30pt; color:var(--accent); letter-spacing:.01em; line-height:1; }
+  .cover .kicker{
+    font-family:var(--font-mono); font-size:8.2pt; letter-spacing:.17em; text-transform:uppercase;
+    color:var(--accent); margin:auto 0 9mm; position:relative; z-index:1;
+  }
+  .cover h1{ color:#fff; font-size:33pt; line-height:1.07; font-weight:800; letter-spacing:-.016em; max-width:150mm; position:relative; z-index:1; }
+  .cover .sub{ color:#c9c9d2; font-size:12pt; line-height:1.45; margin-top:7mm; max-width:132mm; font-weight:400; position:relative; z-index:1; }
+  .rule-accent{ width:38mm; height:3px; background:var(--accent); margin:11mm 0 0; position:relative; z-index:1; }
+  .cover .foot{
+    margin-top:auto; padding-top:9mm; border-top:1px solid #26262c; display:flex;
+    justify-content:space-between; align-items:flex-end; font-size:8.6pt; color:#8f8f9b; position:relative; z-index:1;
+  }
+  .cover .foot b{ color:#fff; font-weight:600; display:block; margin-bottom:2pt; }
+
+  /* ---------- Structure ---------- */
+  .sec{ page-break-before:always; }
+  .sec-head{ display:flex; gap:7mm; align-items:baseline; border-bottom:2px solid var(--ink); padding-bottom:3mm; margin-bottom:6mm; }
+  .sec-num{ font-family:var(--font-mono); font-size:9pt; color:var(--accent); font-weight:500; }
+  .sec-head h2{ font-size:17pt; font-weight:800; letter-spacing:-.012em; line-height:1.12; }
+  h3{ font-size:11pt; font-weight:700; margin:7mm 0 2.5mm; letter-spacing:-.008em; }
+  h3:first-of-type{ margin-top:0; }
+  h4{ font-size:9.4pt; font-weight:700; margin:4.5mm 0 1.5mm; }
+  .lead{ font-size:10.6pt; line-height:1.5; color:var(--ink); margin-bottom:6mm; }
+
+  ul,ol{ margin:0 0 7pt; padding-left:4.6mm; }
+  li{ margin-bottom:2.4pt; }
+  li::marker{ color:var(--accent); }
+
+  /* ---------- Tables ---------- */
+  table{ width:100%; border-collapse:collapse; margin:3mm 0 6mm; font-size:8.9pt; }
+  th{ text-align:left; font-family:var(--font-logo); font-weight:700; font-size:8.1pt; text-transform:uppercase;
+      letter-spacing:.07em; color:var(--ink); border-bottom:1.5px solid var(--ink); padding:2.6mm 3mm 2mm 0; }
+  td{ padding:2.6mm 3mm 2.6mm 0; border-bottom:1px solid var(--rule); vertical-align:top; }
+  tr{ page-break-inside:avoid; break-inside:avoid; }
+  h3,h4{ page-break-after:avoid; break-after:avoid; }
+  td:last-child,th:last-child{ padding-right:0; }
+  .t-num td:first-child, .t-num th:first-child{ width:9mm; font-family:var(--font-mono); color:var(--accent); }
+  .nowrap{ white-space:nowrap; }
+
+  /* ---------- Components ---------- */
+  .box{ border:1px solid var(--line); border-left:3px solid var(--accent); padding:4mm 5mm; margin:4mm 0 6mm; background:#fcfcfd; page-break-inside:avoid; }
+  .box h4{ margin-top:0; }
+  .box p:last-child{ margin-bottom:0; }
+  .note{ background:var(--tint); border-left-color:var(--accent); }
+  .warn{ border-left-color:var(--ink); }
+
+  .layers{ margin:4mm 0 6mm; }
+  .layer{ display:flex; gap:4mm; border:1px solid var(--line); border-left:3px solid var(--accent); padding:3mm 4mm; margin-bottom:1.6mm; page-break-inside:avoid; align-items:baseline; }
+  .layer .id{ font-family:var(--font-mono); font-size:8.4pt; color:var(--accent); font-weight:500; width:7mm; flex:none; }
+  .layer .nm{ font-family:var(--font-logo); font-weight:700; font-size:9.3pt; color:var(--ink); width:46mm; flex:none; }
+  .layer .ds{ font-size:8.8pt; }
+
+  .cols{ display:flex; gap:7mm; }
+  .cols > div{ flex:1; }
+
+  .pill{ display:inline-block; font-family:var(--font-mono); font-size:7.6pt; letter-spacing:.05em; text-transform:uppercase;
+         border:1px solid var(--line); border-radius:2px; padding:1pt 4pt; color:var(--muted); margin-right:2pt; }
+  .yes{ color:var(--ink); font-weight:700; }
+  .no{ color:var(--muted); }
+
+  .ck{ list-style:none; padding-left:0; }
+  .ck li{ padding-left:6.5mm; position:relative; margin-bottom:2.8pt; }
+  .ck li::before{ content:"☐"; position:absolute; left:0; color:var(--accent); font-size:10pt; line-height:1; top:.5pt; }
+
+  .q{ list-style:none; padding-left:0; counter-reset:q; }
+  .q li{ padding-left:8mm; position:relative; margin-bottom:3.2pt; }
+  .q li::before{ counter-increment:q; content:"Q" counter(q); position:absolute; left:0;
+                 font-family:var(--font-mono); font-size:8pt; color:var(--accent); font-weight:500; }
+
+  .toc{ font-size:9.6pt; }
+  .toc div{ display:flex; gap:3mm; padding:2.1mm 0; border-bottom:1px solid var(--rule); align-items:baseline; }
+  .toc .n{ font-family:var(--font-mono); font-size:8.4pt; color:var(--accent); width:7mm; flex:none; }
+  .toc .t{ flex:1; color:var(--ink); font-weight:500; }
+  .toc .d{ color:var(--muted); font-size:8.6pt; }
+
+  /* ---------- About ---------- */
+  .about{ background:var(--bg); color:#fff; padding:9mm 9mm; margin-top:7mm; page-break-inside:avoid; }
+  .about h3{ color:#fff; margin-top:0; font-size:13pt; }
+  .about p{ color:#c9c9d2; font-size:9.2pt; }
+  .about .wordmark{ font-size:17pt; margin-bottom:4mm; }
+  .about a{ color:var(--accent); }
+  .about strong{ color:#fff; }
+  .about p a{ color:var(--accent); font-weight:600; }
+  .refs{ display:flex; gap:4mm; flex-wrap:wrap; margin:4mm 0 0; }
+  .refs span{ font-family:var(--font-mono); font-size:8pt; color:#8f8f9b; border:1px solid #2a2a31; padding:1.6pt 4.5pt; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<section class="cover">
+  <div class="wordmark">W3T</div>
+  <div class="kicker">Buyer's guide · 2026</div>
+  <h1>Procuring a Kubernetes platform</h1>
+  <div class="sub">How to scope, specify and evaluate a container platform with observability, delivery and middleware — without writing a requirement only your incumbent can meet.</div>
+  <div class="rule-accent"></div>
+  <div class="foot">
+    <div><b>W3T AB</b>Your Kubernetes, DevOps and operations partner</div>
+    <div><b>w3t.se</b>Vendor-neutral guidance · Free to share</div>
+  </div>
+</section>
+
+<!-- ======================= CONTENTS ======================= -->
+<section>
+  <div class="sec-head"><span class="sec-num">00</span><h2>What this is, and who it is for</h2></div>
+
+  <p class="lead">This guide is for people who have to buy or specify a Kubernetes platform: IT managers, enterprise architects, procurement officers and the platform teams who will live with the result. It is written to be used directly — the checklists and question sets in the annexes are meant to be copied into your own documents.</p>
+
+  <p>It is deliberately vendor-neutral. No product is recommended, and every requirement suggested here can be met by several suppliers, large and small. W3T publishes it because badly scoped platform procurements are expensive for everyone involved, including us. Where Swedish procurement law is mentioned, treat it as orientation and confirm the detail with Upphandlingsmyndigheten or your own legal function.</p>
+
+  <div class="box note">
+    <h4>The single most common mistake</h4>
+    <p>A Kubernetes platform is classified as a <span class="mono">virtualisation platform</span>, so the requirements get written around hypervisor features and the evaluation compares suppliers who sell hypervisors. The result is a specification that nobody can answer well, bought from whoever was already there. Section 01 covers how to avoid this.</p>
+  </div>
+
+  <h3>Contents</h3>
+  <div class="toc">
+    <div><span class="n">01</span><span class="t">The category problem</span><span class="d">What you are buying, and what to call it</span></div>
+    <div><span class="n">02</span><span class="t">The six layers of a platform</span><span class="d">Where the cost actually lands</span></div>
+    <div><span class="n">03</span><span class="t">Eight decisions before you write requirements</span><span class="d">Scope, ownership, on-call</span></div>
+    <div><span class="n">04</span><span class="t">Requirements that discriminate</span><span class="d">And the ones that only shrink the field</span></div>
+    <div><span class="n">05</span><span class="t">Observability</span><span class="d">Retention, ownership, cost model</span></div>
+    <div><span class="n">06</span><span class="t">Middleware and data services</span><span class="d">Operators, backup, statefulness</span></div>
+    <div><span class="n">07</span><span class="t">Security, sovereignty and auditability</span><span class="d">What the vendor's software may do</span></div>
+    <div><span class="n">08</span><span class="t">Procurement routes in Sweden</span><span class="d">Thresholds, ramavtal, dialogue</span></div>
+    <div><span class="n">09</span><span class="t">Evaluation model</span><span class="d">Weighting, and demonstrating instead of describing</span></div>
+    <div><span class="n">10</span><span class="t">Exit and continuity</span><span class="d">How to buy safely from a specialist</span></div>
+    <div><span class="n">11</span><span class="t">Cost over three years</span><span class="d">The shape to ask for</span></div>
+    <div><span class="n">A</span><span class="t">Annex A — requirement checklist</span><span class="d">Copy into your specification</span></div>
+    <div><span class="n">B</span><span class="t">Annex B — RFI question set</span><span class="d">Copy into your market dialogue</span></div>
+  </div>
+</section>
+
+<!-- ======================= 01 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">01</span><h2>The category problem</h2></div>
+
+  <p class="lead">Kubernetes is not a virtualisation platform. Classifying it as one is the decision that quietly determines who can win, long before any supplier sees your documents.</p>
+
+  <h3>Why the classification decides the outcome</h3>
+  <p>A virtualisation platform runs virtual machines. Its requirements are about hypervisors, hosts, clusters of hosts, live migration and VM backup. The suppliers who answer that specification sell hypervisors.</p>
+  <p>A Kubernetes platform runs applications. Its requirements are about workload scheduling, networking and ingress, delivery pipelines, telemetry, data services and who operates all of it. Almost none of the hypervisor requirements apply, and the ones that do apply badly.</p>
+  <p>If you put a Kubernetes need into a virtualisation category, three things happen. The requirement set is inherited from a previous hypervisor procurement. The evaluation criteria reward hypervisor capabilities. And the suppliers best placed to deliver your actual need either score poorly or do not bid at all.</p>
+
+  <div class="box warn">
+    <h4>A note on the current market</h4>
+    <p>Many organisations are reconsidering their virtualisation estate after substantial licensing changes in that market. This is a legitimate reason to look at container platforms — but a container platform is <strong>not</strong> a drop-in replacement for a hypervisor. If you are doing both, run them as two scopes with two specifications. Combining them produces a document that neither type of supplier can answer.</p>
+  </div>
+
+  <h3>What to call it instead</h3>
+  <p>Describe the need as an application platform and the operation of it. In practice this means classifying under IT services rather than software products, which also matches how the money will actually be spent: in most platform procurements, the licence is a minority of the three-year cost.</p>
+
+  <table>
+    <tr><th style="width:38%">If you classify as…</th><th>You will get</th></tr>
+    <tr><td><strong>Virtualisation platform</strong><br><span class="mono">Software products</span></td><td>Hypervisor vendors, inherited requirements, a licence-shaped contract and an operating model you still have to solve separately.</td></tr>
+    <tr><td><strong>Software / licences</strong><br><span class="mono">CPV 48xxx</span></td><td>Product vendors. Suitable if you genuinely want only a licence and will operate everything yourself.</td></tr>
+    <tr><td><strong>IT services, support and operations</strong><br><span class="mono">CPV 72xxx</span></td><td>Suppliers who deliver and run a platform. Usually the correct category, and the one where specialist suppliers can compete on merit.</td></tr>
+  </table>
+
+  <p>Confirm the classification with your procurement function before the requirement work begins. Changing it afterwards is expensive; changing it at the start costs nothing.</p>
+</section>
+
+<!-- ======================= 02 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">02</span><h2>The six layers of a platform</h2></div>
+
+  <p class="lead">"Kubernetes" in a specification usually means only layer one. The cost, the risk and the arguments live in layers four to six — and those are the layers most often left out entirely.</p>
+
+  <div class="layers">
+    <div class="layer"><span class="id">L1</span><span class="nm">Cluster lifecycle</span><span class="ds">Installation, node provisioning, version upgrades, certificate rotation, capacity. Kubernetes publishes roughly three releases a year with about fourteen months of patch support, so upgrades are continuous work, not a project.</span></div>
+    <div class="layer"><span class="id">L2</span><span class="nm">Networking and ingress</span><span class="ds">CNI, service mesh if any, ingress or Gateway API, DNS, TLS certificates, load balancing, and connectivity between clusters and to the rest of the estate.</span></div>
+    <div class="layer"><span class="id">L3</span><span class="nm">Observability</span><span class="ds">Metrics, logs, traces, dashboards, alerting and retention — plus who writes and maintains them. See section 05.</span></div>
+    <div class="layer"><span class="id">L4</span><span class="nm">Delivery and supply chain</span><span class="ds">Build, container registry, image signing, SBOM, vulnerability scanning, deployment mechanism and GitOps. Frequently assumed to be "already solved" and frequently not.</span></div>
+    <div class="layer"><span class="id">L5</span><span class="nm">Middleware and data services</span><span class="ds">Databases, message queues, caches, object storage, the operators that run them, and backup and restore for each. See section 06.</span></div>
+    <div class="layer"><span class="id">L6</span><span class="nm">Platform operations</span><span class="ds">Who is on call, response times, patching, incident handling, upgrade execution, and the service levels attached to all of it.</span></div>
+  </div>
+
+  <h3>Decide the split, layer by layer</h3>
+  <p>For each layer, exactly one party must own it. Write the answer down before you write requirements. "Shared responsibility" without a line-by-line split is the most reliable source of post-award dispute in platform contracts.</p>
+
+  <table>
+    <tr><th style="width:26%">Layer</th><th style="width:24%">Owned by us</th><th style="width:24%">Owned by supplier</th><th>Shared — define exactly how</th></tr>
+    <tr><td>L1 Cluster lifecycle</td><td>☐</td><td>☐</td><td>☐</td></tr>
+    <tr><td>L2 Networking, ingress</td><td>☐</td><td>☐</td><td>☐</td></tr>
+    <tr><td>L3 Observability</td><td>☐</td><td>☐</td><td>☐</td></tr>
+    <tr><td>L4 Delivery, supply chain</td><td>☐</td><td>☐</td><td>☐</td></tr>
+    <tr><td>L5 Middleware, data</td><td>☐</td><td>☐</td><td>☐</td></tr>
+    <tr><td>L6 Operations, on-call</td><td>☐</td><td>☐</td><td>☐</td></tr>
+  </table>
+
+  <div class="box">
+    <h4>A useful test</h4>
+    <p>For every layer, ask: <em>at 03:00 on a Sunday, who is woken up, and what are they contractually required to do?</em> If the specification cannot answer that for a layer, that layer is not yet specified.</p>
+  </div>
+</section>
+
+<!-- ======================= 03 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">03</span><h2>Eight decisions before you write requirements</h2></div>
+
+  <p class="lead">Each of these changes the specification materially. Settling them first turns requirement-writing into a short exercise; leaving them open produces a long document that cannot be evaluated.</p>
+
+  <table class="t-num">
+    <tr><th>#</th><th style="width:34%">Decision</th><th>Why it matters</th></tr>
+    <tr><td>1</td><td><strong>Where it runs</strong></td><td>Bare metal, your own virtualisation, a Swedish or European provider, or a hyperscaler. This drives cost, sovereignty, latency and which suppliers are relevant.</td></tr>
+    <tr><td>2</td><td><strong>Who operates it</strong></td><td>Your team with supplier support, the supplier entirely, or a split per layer. Determines whether you are buying a product, a service, or both.</td></tr>
+    <tr><td>3</td><td><strong>Who is on call</strong></td><td>Hours of cover, response and resolution times, and escalation. Price without this is meaningless.</td></tr>
+    <tr><td>4</td><td><strong>Which layers are in scope</strong></td><td>Use the L1–L6 table. Anything left out becomes an unbudgeted internal cost.</td></tr>
+    <tr><td>5</td><td><strong>Data residency and jurisdiction</strong></td><td>Where workload data, telemetry, backups and support access sit — and under whose law. Note that telemetry is often overlooked and frequently leaves the country.</td></tr>
+    <tr><td>6</td><td><strong>Upgrade cadence and responsibility</strong></td><td>Who performs upgrades, within what window after release, with what rollback and what test environment.</td></tr>
+    <tr><td>7</td><td><strong>Exit plan</strong></td><td>What you keep, what you can export, how the supplier's components are removed, and who pays. See section 10.</td></tr>
+    <tr><td>8</td><td><strong>What success looks like</strong></td><td>Define service objectives for the applications on the platform, not a percentage for the platform in isolation. A cluster can be entirely healthy while nothing deploys.</td></tr>
+  </table>
+
+  <div class="box note">
+    <h4>On availability figures</h4>
+    <p>An availability percentage for "the platform" is easy to write and almost impossible to use. A supplier can meet 99.9&nbsp;% while deployments fail all week. Prefer objectives that describe what the platform is for: time to deploy a change, time to restore a namespace, time to provision a new environment, time from alert to acknowledgement.</p>
+  </div>
+</section>
+
+<!-- ======================= 04 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">04</span><h2>Requirements that discriminate</h2></div>
+
+  <p class="lead">A good requirement separates suppliers by how well they would serve you. A bad one separates them by size. Both shrink the field — only one of them improves the outcome.</p>
+
+  <div class="cols">
+    <div>
+      <h4>Tells you something</h4>
+      <ul>
+        <li>Demonstrate a minor-version upgrade in a test cluster, with rollback</li>
+        <li>Show the audit record of everything your software did in a cluster last month</li>
+        <li>Produce an SBOM for each component you install</li>
+        <li>Restore a named workload from backup, timed, in front of us</li>
+        <li>Walk through your last customer incident: detection, cause, fix, prevention</li>
+        <li>Execute the documented removal procedure and show the cluster afterwards</li>
+        <li>Name the people who would be on call and their escalation path</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Only shrinks the field</h4>
+      <ul>
+        <li>Minimum turnover or employee count unrelated to delivery risk</li>
+        <li>Reference customers above an arbitrary size</li>
+        <li>Named products rather than the capability they provide</li>
+        <li>Certifications quoted without the scope they cover</li>
+        <li>"Market-leading", "enterprise-grade" or similar unverifiable adjectives</li>
+        <li>Years in business as a proxy for competence</li>
+        <li>Feature lists transcribed from one vendor's datasheet</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box">
+    <h4>Ask for a demonstration, not a description</h4>
+    <p>The strongest requirement you can write is one the supplier must perform rather than describe. A scripted two-hour exercise in a throwaway environment distinguishes suppliers far better than forty pages of prose, is equally open to all bidders, and is cheap to evaluate because you watch rather than read.</p>
+    <p style="margin-top:4pt">Keep it identical for every supplier, give the same preparation time, and score against criteria published in advance.</p>
+  </div>
+
+  <h3>Describe capabilities, not products</h3>
+  <table>
+    <tr><th style="width:44%">Instead of</th><th>Write</th></tr>
+    <tr><td class="no">"Must use <em>[named ingress product]</em>"</td><td class="yes">"Must expose HTTP services through a standards-based ingress that remains functional if the supplier's components are removed"</td></tr>
+    <tr><td class="no">"Must include <em>[named monitoring suite]</em>"</td><td class="yes">"Must provide metrics, logs and traces with defined retention, and allow export of all telemetry in an open format"</td></tr>
+    <tr><td class="no">"Must support <em>[named CI product]</em>"</td><td class="yes">"Must build and deploy from our Git repositories without credentials to our cloud accounts leaving our control"</td></tr>
+  </table>
+</section>
+
+<!-- ======================= 05 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">05</span><h2>Observability</h2></div>
+
+  <p class="lead">Observability is where platform budgets most often overrun, because the cost is driven by data volume, which nobody estimates before signing.</p>
+
+  <h3>Specify these seven things</h3>
+  <table class="t-num">
+    <tr><th>#</th><th style="width:30%">Item</th><th>What to state</th></tr>
+    <tr><td>1</td><td><strong>Metric retention</strong></td><td>How long, at what resolution, and whether older data is downsampled or deleted.</td></tr>
+    <tr><td>2</td><td><strong>Cardinality limits</strong></td><td>The practical limit on distinct time series, and what happens when it is reached. This is the most common cause of unexpected cost and of outages in the monitoring system itself.</td></tr>
+    <tr><td>3</td><td><strong>Log retention and tiers</strong></td><td>Hot searchable period, cold archive period, and the time to retrieve from cold.</td></tr>
+    <tr><td>4</td><td><strong>Traces</strong></td><td>Whether required, sampling rate, and retention.</td></tr>
+    <tr><td>5</td><td><strong>Who authors dashboards and alerts</strong></td><td>Supplier-provided baseline, your team's additions, and who maintains each over time.</td></tr>
+    <tr><td>6</td><td><strong>Telemetry ownership and export</strong></td><td>Can you export all of it, in an open format, at any time, without charge? If not, you are locked in through your data regardless of what the licence says.</td></tr>
+    <tr><td>7</td><td><strong>Cost model</strong></td><td>Per host, per GB ingested, per series, or flat. Ask for the cost at your current volume <em>and</em> at three times that volume.</td></tr>
+  </table>
+
+  <div class="box warn">
+    <h4>The question most observability procurements forget</h4>
+    <p><em>When a deployment makes something worse, how does the platform show us?</em> Dashboards show that a metric changed. They rarely connect a change to a release. Ask each supplier to demonstrate, on real or realistic data, how they would establish whether a specific rollout caused a specific regression — and how confident that answer is.</p>
+  </div>
+
+  <h3>Jurisdiction</h3>
+  <p>Telemetry is data. Logs routinely contain identifiers, request paths, user agents and sometimes personal data. If the platform's data residency requirement is Sweden or the EU, that requirement applies to telemetry and backups too — and in many hosted monitoring products, it is the part that leaves. Ask explicitly where metrics, logs and traces are stored and processed, and under which jurisdiction the storing entity sits.</p>
+</section>
+
+<!-- ======================= 06 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">06</span><h2>Middleware and data services</h2></div>
+
+  <p class="lead">Databases, queues and caches are where "we'll sort that out later" becomes an outage. Decide the model before award.</p>
+
+  <h3>Three models, pick per service</h3>
+  <table>
+    <tr><th style="width:24%">Model</th><th style="width:38%">What it means</th><th>Consider when</th></tr>
+    <tr><td><strong>In-cluster, operator-managed</strong></td><td>The database runs as workloads in Kubernetes, managed by an operator.</td><td>You want one operating model and full control of location. Requires real competence in that specific operator.</td></tr>
+    <tr><td><strong>External managed service</strong></td><td>The provider runs it; the platform connects to it.</td><td>You want the operational burden removed and accept the provider's jurisdiction and pricing.</td></tr>
+    <tr><td><strong>External self-run</strong></td><td>Existing database estate, unchanged, outside the platform.</td><td>You already have DBAs and a working estate. Often the lowest-risk starting point.</td></tr>
+  </table>
+
+  <h3>Requirements worth stating explicitly</h3>
+  <ul class="ck">
+    <li>For each data service: which model, and who owns it from the L1–L6 table</li>
+    <li>Backup frequency, retention, and where backups are stored geographically</li>
+    <li><strong>A restore that has actually been performed and timed</strong> — ask for the date of the last tested restore, not the policy</li>
+    <li>Recovery point and recovery time objectives, per service, not platform-wide</li>
+    <li>Version upgrade responsibility for each data service</li>
+    <li>Behaviour during node drain and cluster upgrade for stateful workloads</li>
+    <li>Whether the operator is open source, and what happens if the supplier stops supporting it</li>
+  </ul>
+
+  <div class="box note">
+    <h4>Stateful workloads deserve their own paragraph</h4>
+    <p>Most platform specifications treat all workloads identically. Stateful ones are not identical: they constrain upgrades, complicate node maintenance, and are the reason most platform migrations take longer than planned. Name them, count them, and state the policy for each.</p>
+  </div>
+</section>
+
+<!-- ======================= 07 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">07</span><h2>Security, sovereignty and auditability</h2></div>
+
+  <p class="lead">Any supplier installing software in your cluster is asking for a level of access worth specifying precisely. These questions are answerable by any competent supplier, and the answers differ sharply.</p>
+
+  <h3>What the supplier's software may do in your cluster</h3>
+  <ul class="ck">
+    <li>Which Kubernetes permissions does it hold, and can a reduced permission profile be chosen at installation?</li>
+    <li>Does it create or modify RBAC rules, custom resource definitions or admission webhooks? A component that writes admission webhooks can intercept everything applied to the cluster.</li>
+    <li>Does it touch system namespaces?</li>
+    <li>Is there a record, readable by us inside our own cluster, of every action the supplier's control plane has taken?</li>
+    <li>Does the component accept inbound connections, or does it establish outbound connections only? Outbound-only avoids opening ports in your perimeter.</li>
+    <li>What credentials does the supplier hold for our environment, and can the architecture avoid holding any?</li>
+    <li>Is there a documented, tested removal procedure, and what remains afterwards?</li>
+  </ul>
+
+  <h3>Supply chain</h3>
+  <ul class="ck">
+    <li>SBOM per component, in a standard format</li>
+    <li>Signed container images and a documented verification method</li>
+    <li>Stated time to patch for critical vulnerabilities, with a notification route</li>
+    <li>Base image provenance and update cadence</li>
+  </ul>
+
+  <h3>Sovereignty</h3>
+  <p>If data must remain in Sweden or the EU, state it once and apply it consistently to workload data, telemetry, backups, and <strong>support access</strong>. Support access is the one usually missed: a platform hosted entirely in Sweden, supported by engineers elsewhere who can read production data, may not satisfy the requirement you thought you had written.</p>
+
+  <div class="box">
+    <h4>Ask for the answer in writing, per component</h4>
+    <p>A supplier who cannot produce a short, specific document describing exactly what their software does inside your cluster is telling you something useful. A supplier who can produce it in a day is telling you something useful too.</p>
+  </div>
+</section>
+
+<!-- ======================= 08 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">08</span><h2>Procurement routes in Sweden</h2></div>
+
+  <p class="lead">Orientation only. Confirm thresholds and procedure with Upphandlingsmyndigheten or your legal function before relying on anything here — figures and interpretation change.</p>
+
+  <h3>Direct procurement</h3>
+  <p>Under LOU the direct procurement threshold is <strong>700 000 SEK excluding VAT</strong> as of 2026, unchanged since 2022. Below it, no tender or advertisement is required. Purchases from 100 000 SEK must be documented, and the authority must have its own guidelines for direct procurement.</p>
+
+  <p>The point most often missed: <strong>the value is calculated across the entire contract period, including options and extensions</strong> — not per year.</p>
+
+  <table>
+    <tr><th style="width:42%">Contract shape</th><th style="width:22%">Total value</th><th>Within the threshold</th></tr>
+    <tr><td>3 years × 200 000 SEK</td><td class="nowrap">600 000 SEK</td><td class="yes">Yes</td></tr>
+    <tr><td>2 years × 300 000 SEK</td><td class="nowrap">600 000 SEK</td><td class="yes">Yes</td></tr>
+    <tr><td>3 years × 300 000 SEK</td><td class="nowrap">900 000 SEK</td><td class="no">No</td></tr>
+    <tr><td>2 years × 250 000 SEK + 2-year option</td><td class="nowrap">1 000 000 SEK</td><td class="no">No — options count</td></tr>
+  </table>
+
+  <p>Splitting a single need into several small purchases to stay under the threshold is not permitted. Starting with a genuinely smaller scope — one team, one use case, a defined pilot — is an ordinary and legitimate way to buy.</p>
+
+  <h3>Framework agreements</h3>
+  <p>Call-offs under existing framework agreements from Kammarkollegiet (state) or Adda (municipalities and regions) are the usual route above the threshold. A supplier not party to a framework agreement can often still deliver as a subcontractor to one that is — worth asking about, in both directions.</p>
+
+  <h3>Market dialogue and RFI</h3>
+  <p>Swedish procurement law contains no specific rules governing dialogue before a procurement, and the procuring organisation decides the format. Sending an RFI before a procurement is common practice and is actively encouraged as a way to understand what the market can actually deliver.</p>
+
+  <p>On the conflict-of-interest question: where equal treatment is judged to have been breached, the authority <em>may</em>, but is not obliged to, exclude a supplier that participated in preparatory work. That supplier must be given the opportunity to show that competition was not distorted, and a competing supplier cannot force the exclusion through review proceedings. In practice, dialogue is normal and low-risk — provided the authority does not allow one supplier to author the specification it will then bid on.</p>
+
+  <div class="box note">
+    <h4>Why dialogue matters here specifically</h4>
+    <p>The classification problem in section 01 is almost always created during preparation, by inheriting a previous specification. An RFI costs a few hours and is the cheapest available insurance against writing a requirement set that your actual market cannot answer. Annex B is a question set you can send as it stands.</p>
+  </div>
+</section>
+
+<!-- ======================= 09 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">09</span><h2>Evaluation model</h2></div>
+
+  <p class="lead">Weight what you can verify. Weighting what you can only read rewards whoever writes the best proposals, which is not the same as whoever runs the best platform.</p>
+
+  <h3>A starting point for weighting</h3>
+  <table>
+    <tr><th style="width:44%">Criterion</th><th style="width:16%">Weight</th><th>Verified by</th></tr>
+    <tr><td><strong>Demonstrated capability</strong></td><td>30 %</td><td>The scripted exercise in section 04</td></tr>
+    <tr><td><strong>Operating model and service levels</strong></td><td>20 %</td><td>Named roles, hours, response times, escalation</td></tr>
+    <tr><td><strong>Three-year total cost</strong></td><td>20 %</td><td>The cost template in section 11</td></tr>
+    <tr><td><strong>Security and auditability</strong></td><td>15 %</td><td>Written answers per component, section 07</td></tr>
+    <tr><td><strong>Exit and continuity</strong></td><td>10 %</td><td>Executed removal procedure, section 10</td></tr>
+    <tr><td><strong>References</strong></td><td>5 %</td><td>Conversations with named engineers, not logos</td></tr>
+  </table>
+
+  <p>Adjust the balance to your situation, but keep demonstrated capability as the largest single component. It is the only criterion that is hard to overstate in writing.</p>
+
+  <h3>Reference checks worth doing</h3>
+  <p>Ask to speak to an engineer who operates the platform daily, not the manager who signed the contract. Three questions do most of the work:</p>
+  <ul>
+    <li>What broke, and how did you find out?</li>
+    <li>What took longer than the supplier said it would?</li>
+    <li>If you were buying again, what would you specify differently?</li>
+  </ul>
+
+  <div class="box">
+    <h4>Scale the process to the purchase</h4>
+    <p>A pilot within the direct procurement threshold does not need a hundred-page specification or a six-month evaluation. One page of scope, the L1–L6 ownership table, a two-hour demonstration and a cost template is a proportionate and defensible process — and it gets you operating experience, which is worth more than another round of document review.</p>
+  </div>
+</section>
+
+<!-- ======================= 10 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">10</span><h2>Exit and continuity</h2></div>
+
+  <p class="lead">Continuity risk is real, and it is not confined to small suppliers. Large vendors discontinue products, change licensing models and are acquired. The protection is the same in every case: make the exit a tested procedure rather than a clause.</p>
+
+  <h3>Six provisions that transfer the risk</h3>
+  <table class="t-num">
+    <tr><th>#</th><th style="width:34%">Provision</th><th>What to require</th></tr>
+    <tr><td>1</td><td><strong>Runs in your infrastructure</strong></td><td>Where the platform runs on hardware or accounts you control, supplier failure is a support problem rather than an outage.</td></tr>
+    <tr><td>2</td><td><strong>Source code escrow</strong></td><td>Deposit with a third party, released on defined events — insolvency, discontinuation, sustained breach. Inexpensive, and it closes the continuity objection in writing.</td></tr>
+    <tr><td>3</td><td><strong>Open standards underneath</strong></td><td>Standard Kubernetes resources, so that configuration remains valid if the supplier's components are removed. Proprietary resource types are the hardest form of lock-in to unwind.</td></tr>
+    <tr><td>4</td><td><strong>Documented removal</strong></td><td>A written procedure for removing every supplier component, and a statement of what remains afterwards.</td></tr>
+    <tr><td>5</td><td><strong>Data export</strong></td><td>All configuration, telemetry and application data exportable in open formats, at any time, without additional charge.</td></tr>
+    <tr><td>6</td><td><strong>Exit tested during the contract</strong></td><td>Require it once in a test environment during the term, not at the end. A procedure never executed is a hypothesis.</td></tr>
+  </table>
+
+  <div class="box note">
+    <h4>This is also how you evaluate a specialist fairly</h4>
+    <p>Procurement often treats supplier size as a proxy for continuity risk. It is a poor proxy, and it excludes the suppliers most likely to have deep competence in a narrow field. The six provisions above measure the risk directly instead — and a small supplier whose product runs in your infrastructure, on open standards, with escrow and a tested removal procedure, may represent less continuity risk than a large one whose hosted service you cannot operate without.</p>
+  </div>
+</section>
+
+<!-- ======================= 11 ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">11</span><h2>Cost over three years</h2></div>
+
+  <p class="lead">Ask every supplier for cost in the same shape, or you cannot compare them. This template is usually enough.</p>
+
+  <table>
+    <tr><th style="width:40%">Cost line</th><th style="width:15%">Year 1</th><th style="width:15%">Year 2</th><th style="width:15%">Year 3</th><th>Total</th></tr>
+    <tr><td>Licence or subscription</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Operations and support</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Infrastructure (if supplier-provided)</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Observability — at current volume</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Observability — at 3× volume</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Data egress and transfer</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Migration and onboarding</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Training and enablement</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>Exit and data extraction</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td><strong>Internal effort (your own FTEs)</strong></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>Total cost of ownership</th><th></th><th></th><th></th><th></th></tr>
+  </table>
+
+  <h3>Three questions to attach to it</h3>
+  <ul>
+    <li><strong>What is the unit of pricing, and what happens when we double?</strong> Per core, per socket, per node, per GB and per cluster behave very differently as you grow. Pricing-model changes in adjacent markets have produced order-of-magnitude increases for some customers.</li>
+    <li><strong>What is excluded?</strong> Ask for the exclusions list explicitly. It is usually more informative than the inclusions list.</li>
+    <li><strong>What is the renewal mechanism?</strong> Cap increases, or you have agreed a price for year one and an unknown for years four onwards.</li>
+  </ul>
+
+  <div class="box warn">
+    <h4>Include your own effort</h4>
+    <p>The last row matters. A cheaper platform that consumes two of your engineers is more expensive than a dearer one that consumes none. Most procurement comparisons omit internal cost entirely, which systematically favours the option that pushes work back onto you.</p>
+  </div>
+</section>
+
+<!-- ======================= ANNEX A ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">A</span><h2>Annex A — requirement checklist</h2></div>
+
+  <p class="lead">Copy into your specification and delete what does not apply. Phrased as capabilities, so that several suppliers can answer.</p>
+
+  <h4>Scope and ownership</h4>
+  <ul class="ck">
+    <li>Ownership stated for each of layers L1–L6</li>
+    <li>Hours of operational cover, response and resolution times, escalation path</li>
+    <li>Service objectives expressed as outcomes (time to deploy, time to restore), not platform uptime alone</li>
+    <li>Named environments in scope, with their purpose</li>
+  </ul>
+
+  <h4>Platform</h4>
+  <ul class="ck">
+    <li>Supported Kubernetes versions and upgrade window after upstream release</li>
+    <li>Upgrade procedure, including rollback and test environment</li>
+    <li>Ingress through standards-based resources that remain valid without supplier components</li>
+    <li>Multi-cluster connectivity, if required, with the encryption model stated</li>
+    <li>Node provisioning and capacity management responsibility</li>
+  </ul>
+
+  <h4>Delivery</h4>
+  <ul class="ck">
+    <li>Build and deployment from our Git repositories</li>
+    <li>Where build workloads execute, and which credentials leave our control</li>
+    <li>Container registry, image signing and verification</li>
+    <li>SBOM per component in a standard format</li>
+  </ul>
+
+  <h4>Observability</h4>
+  <ul class="ck">
+    <li>Metric retention and resolution; cardinality limit and overflow behaviour</li>
+    <li>Log retention, hot and cold tiers, retrieval time from cold</li>
+    <li>Traces: required or not, sampling, retention</li>
+    <li>Baseline dashboards and alerts provided, and maintenance responsibility</li>
+    <li>Full telemetry export in open formats, at any time, without charge</li>
+    <li>Demonstrated method for relating a deployment to a change in service behaviour</li>
+    <li>Storage and processing location for all telemetry</li>
+  </ul>
+
+  <h4>Data services</h4>
+  <ul class="ck">
+    <li>Model chosen per service: in-cluster, external managed, external self-run</li>
+    <li>Backup frequency, retention and geographic location</li>
+    <li>Date of the most recent tested restore</li>
+    <li>RPO and RTO per service</li>
+    <li>Stateful workload behaviour during node drain and cluster upgrade</li>
+  </ul>
+
+  <h4>Security and auditability</h4>
+  <ul class="ck">
+    <li>Permissions held by each supplier component; reduced profile selectable at installation</li>
+    <li>Statement on creation or modification of RBAC, CRDs and admission webhooks</li>
+    <li>Audit record of supplier control-plane actions, readable within our cluster</li>
+    <li>Inbound connections required, or outbound-only</li>
+    <li>Credentials held by the supplier for our environments</li>
+    <li>Time to patch for critical vulnerabilities, and notification route</li>
+    <li>Data residency applied to workload data, telemetry, backups and support access</li>
+  </ul>
+
+  <h4>Continuity and exit</h4>
+  <ul class="ck">
+    <li>Source code escrow with defined release events</li>
+    <li>Documented removal procedure and residual state</li>
+    <li>Exit executed once in a test environment during the contract term</li>
+    <li>Data export in open formats without additional charge</li>
+    <li>Three-year cost in the template of section 11, including our internal effort</li>
+  </ul>
+</section>
+
+<!-- ======================= ANNEX B ======================= -->
+<section class="sec">
+  <div class="sec-head"><span class="sec-num">B</span><h2>Annex B — RFI question set</h2></div>
+
+  <p class="lead">Send before writing requirements. Ask for short answers — two pages in total is enough, and a limit improves the responses.</p>
+
+  <ol class="q">
+    <li>Given the scope described, how would you divide responsibility across cluster lifecycle, networking, observability, delivery, data services and operations? Which split do you recommend, and why?</li>
+    <li>Which parts of this need do you consider poorly suited to a container platform, and what would you do with them instead?</li>
+    <li>What would you expect this to cost over three years, in broad terms, and which factor drives the cost most?</li>
+    <li>What is your upgrade model? How long after an upstream Kubernetes release would we be upgraded, and who performs it?</li>
+    <li>What does your software do inside our cluster — permissions, resource types created, system namespaces touched, inbound connections required?</li>
+    <li>How is telemetry stored, where, and how would we export all of it if we left?</li>
+    <li>How would you demonstrate whether a specific deployment caused a specific change in service behaviour?</li>
+    <li>Describe your removal procedure and what remains in the cluster afterwards.</li>
+    <li>What continuity protection do you offer — escrow, source availability, operability without you?</li>
+    <li>What would you need from us to succeed, and what most often goes wrong in projects like this?</li>
+    <li>Which requirement, if we wrote it, would unnecessarily exclude capable suppliers from bidding?</li>
+  </ol>
+
+  <div class="box note">
+    <h4>Question 11 is the important one</h4>
+    <p>It costs nothing, and it is the fastest way to discover that a requirement inherited from a previous specification has quietly eliminated most of your market.</p>
+  </div>
+
+  <div class="about">
+    <div class="wordmark">W3T</div>
+    <h3>About W3T</h3>
+    <p>W3T is a Swedish Kubernetes, DevOps and operations partner. We build and run container platforms on bare metal, in private clouds and on OpenShift — including migrations away from virtualisation estates, and platforms built to keep data and operations inside Sweden. We are a Red Hat Ready Business Partner, and we also build <strong>w8s.cloud</strong>, a control plane for Kubernetes clusters you already run.</p>
+    <p>We publish this guide because we would rather compete on a well-written specification than win a badly written one. You are welcome to use, adapt and circulate it. If it is useful, we are happy to answer questions about your own scope at no charge — including where the answer is that you do not need us.</p>
+    <div class="refs">
+      <span>Länsförsäkringar</span><span>Keyfactor</span><span>SMHI</span><span>Agronod</span><span>Red Hat Ready Business Partner</span>
+    </div>
+    <p style="margin-top:5mm; font-size:8.8pt;">
+      <a href="https://w3t.se">w3t.se</a> &nbsp;·&nbsp;
+      <a href="https://w8s.cloud">w8s.cloud</a> &nbsp;·&nbsp;
+      <a href="mailto:info@w3t.se">info@w3t.se</a>
+    </p>
+    <p style="font-size:7.8pt; color:#6b6b75; margin-top:4mm; margin-bottom:0;">
+      Guidance only, not legal advice. Procurement thresholds, classifications and interpretation change — confirm with Upphandlingsmyndigheten or your own legal function before relying on section 08. © 2026 W3T AB. Free to copy and share.
+    </p>
+  </div>
+</section>
+
+</body>
+</html>
