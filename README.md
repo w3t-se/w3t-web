@@ -21,6 +21,7 @@ Routes (`src/main/index.cljs`, `@solidjs/router`):
 | `/` | Home: hero, clients, services, work, contact | `site.cljs` |
 | `/webinar` | The webinar, its countdown and the signup form | `webinar.cljs` |
 | `/book` | Book a call (HubSpot Meetings) | `book.cljs` |
+| `/guides` | The guides, and one guide | `guide.cljs` |
 
 - `webinar.json`: the webinar's title, start, agenda, Mailgun list and HubSpot
   properties. The site and the server both read it, so the date lives here only.
@@ -31,6 +32,28 @@ Routes (`src/main/index.cljs`, `@solidjs/router`):
 - `src/main/typewriter.cljs`: the hero's typewriter, using `typed.js`.
 - The countdown is a Sqeave `defc` whose state is in the store under
   `[:webinar/id 0]`, shared by the home page and `/webinar`.
+
+## Guides
+
+`resources/public/guides/` holds the guides the same way the blog holds
+its posts: `index.json` lists them (slug, language, title, subtitle,
+summary, page count), each guide's text is the Markdown file next to it,
+and the server reads the same `index.json` for each guide's head tags
+and the sitemap. A guide names its other language in `alt`, so the pages
+link to each other.
+
+`npm run guides` renders each guide's Markdown into the A4 PDF beside
+it, cover and all, using `guide.css`. It needs `playwright-core` and a
+Chromium: it looks for `CHROMIUM_PATH` first, then the usual locations.
+The site's own build needs neither, which is why the PDFs are committed.
+Pass a slug or a language to render just one:
+
+```console
+npm run guides          # every guide
+npm run guides -- sv    # only the Swedish one
+```
+
+Page counts live in `index.json` and the script warns when they drift.
 
 ## Webinar signups
 

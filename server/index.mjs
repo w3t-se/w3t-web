@@ -34,11 +34,15 @@ if (!hubspot) console.warn('HUBSPOT_PORTAL_ID or HUBSPOT_FORM_GUID is not set: s
 const POSTS_FILE = path.join(SITE_DIR, 'blogs', 'index.json');
 const posts = fs.existsSync(POSTS_FILE) ? JSON.parse(fs.readFileSync(POSTS_FILE, 'utf8')) : [];
 
+// The guides, the same way (resources/public/guides).
+const GUIDES_FILE = path.join(SITE_DIR, 'guides', 'index.json');
+const guides = fs.existsSync(GUIDES_FILE) ? JSON.parse(fs.readFileSync(GUIDES_FILE, 'utf8')) : [];
+
 // index.html as built; each route gets its own head from pages.mjs.
 const indexHtml = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
 
 function page(res, pathname) {
-  const { status, head } = headFor(pathname, { siteUrl: SITE_URL, webinar, posts });
+  const { status, head } = headFor(pathname, { siteUrl: SITE_URL, webinar, posts, guides });
   res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
   res.end(renderPage(indexHtml, head));
 }
@@ -158,7 +162,7 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'Not found.' });
   if (url.pathname === '/robots.txt') return text(res, 'text/plain; charset=utf-8', robotsTxt(SITE_URL));
-  if (url.pathname === '/sitemap.xml') return text(res, 'application/xml; charset=utf-8', sitemapXml(SITE_URL, webinar, posts));
+  if (url.pathname === '/sitemap.xml') return text(res, 'application/xml; charset=utf-8', sitemapXml(SITE_URL, webinar, posts, guides));
   // One URL per page: /webinar/ and /webinar are the same page to a crawler.
   if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
     res.writeHead(301, { Location: url.pathname.replace(/\/+$/, '') + url.search });

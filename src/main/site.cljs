@@ -6,7 +6,8 @@
             ["./starfield.cljs" :refer [Starfield]]
             ["./webinar.cljs" :refer [Countdown short-title]]
             ["./highlight.cljs" :refer [highlight]]
-            ["./config.cljs" :as config]))
+            ["./config.cljs" :as config]
+            ["../../resources/public/guides/index.json$default" :as guides]))
 
 (defn Arrow []
   #jsx [:svg {:viewBox "0 0 12 12" :fill "none" :stroke "currentColor" :stroke-width "1.8" :aria-hidden "true"}
@@ -19,6 +20,7 @@
          [:ul {}
           [:li {:class "hide-sm"} [A {:href "/#services"} "Services"]]
           [:li {:class "hide-sm"} [A {:href "/webinar" :activeClass "nav-current"} "Webinar"]]
+          [:li {:class "hide-sm"} [A {:href "/guides" :activeClass "nav-current"} "Guides"]]
           [:li {:class "hide-sm"} [A {:href "/blog" :activeClass "nav-current"} "Blog"]]
           [:li {:class "hide-sm"} [:a {:href "https://w8s.cloud" :target "_blank" :rel "noopener"} "w8s.cloud"]]
           [:li {} [A {:class "btn btn-accent" :href "/book"} "Book a call"]]]]])
@@ -162,6 +164,33 @@
                               [:span {:class "more"} "Read more →"]])
                 work)]]])
 
+(defn Guides
+  "The guides, as a band on the home page: the English one leads, and
+   the others are offered as languages of the same guide."
+  []
+  (let [lead (first guides)
+        others (filter (fn [g] (not= (:slug g) (:slug lead))) guides)]
+    #jsx [:section {:class "band" :id "guides"}
+          [:div {:class "wrap"}
+           [:div {:class "center"}
+            [:span {:class "pill"} "Guide"]
+            [:h2 {} (:title lead)]
+            [:p {:class "lead"} (:summary lead)]]
+           [:div {:class "guide-cta"}
+            [A {:class "btn btn-accent" :href (str "/guides/" (:slug lead))} "Read the guide" [Arrow]]
+            [:a {:class "btn btn-ghost" :href (str "/guides/" (:slug lead) ".pdf") :download ""}
+             (str "Download the PDF · " (:pages lead) " pages")]]
+           (when (seq others)
+             #jsx [:p {:class "guide-lang center-text"}
+                   "Also available in "
+                   (vec (map-indexed
+                         (fn [i g]
+                           #jsx [:<>
+                                 (when (pos? i) ", ")
+                                 [A {:href (str "/guides/" (:slug g))} (:langName g)]])
+                         (vec others)))
+                   "."])]]))
+
 (defn Contact []
   #jsx [:section {:class "band" :id "contact"}
         [:div {:class "wrap center"}
@@ -176,6 +205,7 @@
         [:div {:class "wrap"}
          [:span {} "© 2026 W3T AB"]
          [:span {:class "footer-links"}
+          [A {:href "/guides"} "Guides"]
           [A {:href "/blog"} "Blog"]
           [:a {:href "https://w8s.cloud" :target "_blank" :rel "noopener"} "w8s.cloud"]
           [:a {:href "https://github.com/w3t-se"} "GitHub"]]]])
@@ -186,6 +216,7 @@
         [Trust]
         [Services]
         [Work]
+        [Guides]
         [Contact]])
 
 (defn- scroll-to-hash

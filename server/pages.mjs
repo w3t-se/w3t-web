@@ -2,11 +2,16 @@
 // sitemap. The site renders in the browser, so the server fills in the
 // head of index.html for each route; everything else stays client-side.
 
-export function pages(webinar, posts = []) {
+export function pages(webinar, posts = [], guides = []) {
   const blog = Object.fromEntries(posts.map((post) => [`/blog/${post.slug}`, {
     title: `${post.title} | W3T blog`,
     description: post.summary,
     post,
+  }]));
+  const guide = Object.fromEntries(guides.map((g) => [`/guides/${g.slug}`, {
+    title: `${g.title} | W3T`,
+    description: g.summary,
+    guide: g,
   }]));
   return {
     '/': {
@@ -25,7 +30,12 @@ export function pages(webinar, posts = []) {
       title: 'Blog | W3T',
       description: 'Case studies, products and notes from W3T: Kubernetes, OpenShift, platform engineering and w8s.cloud.',
     },
+    '/guides': {
+      title: 'Guides | W3T',
+      description: 'Vendor-neutral guides from W3T for people who have to buy, specify or run a Kubernetes platform.',
+    },
     ...blog,
+    ...guide,
   };
 }
 
@@ -83,9 +93,24 @@ export function blogPosting(post, siteUrl) {
   };
 }
 
+export function guideArticle(guide, siteUrl) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description: guide.summary,
+    datePublished: guide.date,
+    inLanguage: guide.lang,
+    url: `${siteUrl}/guides/${guide.slug}`,
+    author: { '@type': 'Organization', name: 'W3T', url: `${siteUrl}/` },
+    publisher: { '@type': 'Organization', name: 'W3T', url: `${siteUrl}/` },
+    isAccessibleForFree: true,
+  };
+}
+
 // The head tags for one path. `null` page means a 404: noindex, no canonical.
-export function headFor(path, { siteUrl, webinar, posts = [] }) {
-  const page = pages(webinar, posts)[path];
+export function headFor(path, { siteUrl, webinar, posts = [], guides = [] }) {
+  const page = pages(webinar, posts, guides)[path];
   if (!page) {
     return { status: 404, head: '<title>Page not found | W3T</title>\n<meta name="robots" content="noindex">' };
   }
@@ -94,7 +119,7 @@ export function headFor(path, { siteUrl, webinar, posts = [] }) {
     `<title>${escapeHtml(page.title)}</title>`,
     `<meta name="description" content="${escapeHtml(page.description)}">`,
     `<link rel="canonical" href="${url}">`,
-    `<meta property="og:type" content="${page.post ? 'article' : 'website'}">`,
+    `<meta property="og:type" content="${page.post || page.guide ? 'article' : 'website'}">`,
     `<meta property="og:site_name" content="W3T">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:title" content="${escapeHtml(page.title)}">`,
@@ -103,6 +128,7 @@ export function headFor(path, { siteUrl, webinar, posts = [] }) {
   ];
   if (path === '/') tags.push(jsonLd(organization(siteUrl)));
   if (page.post) tags.push(jsonLd(blogPosting(page.post, siteUrl)));
+  if (page.guide) tags.push(jsonLd(guideArticle(page.guide, siteUrl)));
   if (path === '/webinar' && new Date(webinar.start).getTime() > Date.now()) {
     tags.push(jsonLd(webinarEvent(webinar, siteUrl)));
   }
@@ -121,8 +147,8 @@ export function robotsTxt(siteUrl) {
   return `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
 }
 
-export function sitemapXml(siteUrl, webinar, posts = []) {
-  const urls = Object.keys(pages(webinar, posts))
+export function sitemapXml(siteUrl, webinar, posts = [], guides = []) {
+  const urls = Object.keys(pages(webinar, posts, guides))
     .map((p) => `  <url><loc>${siteUrl}${p}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }

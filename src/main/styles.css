@@ -246,3 +246,27 @@ footer a:hover { color: var(--accent); }
 .hl-kw { color: var(--accent); }
 .hl-fn { color: #6fd3e0; }
 .hl-pun { color: #8f8f9b; }
+
+/* Guides: the download band on the home page and on a guide */
+.guide-cta { margin-top: 40px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.guide-lang { margin: 20px 0 0; color: var(--muted); font-size: 15px; }
+.guide-lang a { color: var(--accent); }
+.center-text { text-align: center; }
+.guide-get {
+  margin: 36px 0; padding: 26px 28px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface); display: flex; gap: 28px; align-items: center; justify-content: space-between;
+  flex-wrap: wrap;
+}
+.guide-get-text h3 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.02em; }
+.guide-get-text p { margin: 0; color: var(--muted); font-size: 15px; max-width: 46ch; }
+.guide-get-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.guide-get-actions svg { width: 12px; height: 12px; }
+.guide .prose input[type="checkbox"] { accent-color: var(--accent); margin-right: 8px; }
+.guide .prose li:has(> input[type="checkbox"]) { list-style: none; }
+.guide .prose blockquote {
+  margin: 24px 0; padding: 18px 22px; border: 1px solid var(--line);
+  border-left: 3px solid var(--accent); border-radius: 6px; background: var(--surface);
+}
+.guide .prose blockquote p:first-child strong:first-child { display: block; margin-bottom: 4px; color: var(--fg); }
+.guide .prose blockquote p:last-child { margin-bottom: 0; }
+@media (max-width: 640px) { .guide-get { flex-direction: column; align-items: flex-start; } }
