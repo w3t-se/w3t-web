@@ -8,6 +8,7 @@
             ["./blog.cljs" :refer [BlogIndex BlogPost]]
             ["./guide.cljs" :refer [GuideIndex GuidePage]]
             ["./source.cljs" :as source]
+            ["./prefill.cljs" :as prefill]
             ["./styles.css"])
   (:require-macros [sqeave :refer [defc]]))
 
@@ -30,6 +31,7 @@
         [Route {:path "*404" :component NotFound}]])
 
 (source/capture!)
+(prefill/capture!)
 
 (let [e (js/document.getElementById "root")]
   (set! (.-innerHTML e) "")
