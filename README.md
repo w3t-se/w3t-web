@@ -33,6 +33,32 @@ Routes (`src/main/index.cljs`, `@solidjs/router`):
 - The countdown is a Sqeave `defc` whose state is in the store under
   `[:webinar/id 0]`, shared by the home page and `/webinar`.
 
+## Prefilled signup links
+
+The webinar form reads the visitor's details from the URL, so an invitation
+can arrive with everything filled in but the email:
+
+    /webinar?fn=Anna&ln=Lindqvist&co=SMHI&src=li-invite-a
+
+| Parameter | Meaning |
+| --- | --- |
+| `fn`, `first`, `firstname` | Given name |
+| `ln`, `last`, `lastname` | Family name |
+| `name` | Full name, instead of `fn` and `ln` |
+| `email` | Email, if you already have it |
+| `co`, `company` | Company |
+| `role`, `title` | Role |
+| `src` | Campaign tag, kept with the signup |
+
+Remember to URL-encode: a space is `%20`, so `role=Platform%20lead`.
+
+When a link carries a name the form greets them by it, shows the details as
+one line with a "Not you?" link rather than as fields, and puts the cursor in
+the email box. Everything stays editable, and `server/signup.mjs` validates
+the lot again, so a hand-edited link can only fill in the person's own form.
+The values are kept in `sessionStorage` (`prefill.cljs`), so they survive a
+click to another page and back.
+
 ## Guides
 
 `resources/public/guides/` holds the guides the same way the blog holds

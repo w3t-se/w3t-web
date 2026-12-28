@@ -6,6 +6,7 @@
             ["@w3t-ab/sqeave" :as sqeave]
             ["./starfield.cljs" :refer [Starfield]]
             ["./source.cljs" :as source]
+            ["./prefill.cljs" :as prefill]
             ["../../webinar.json$default" :as webinar])
   (:require-macros [sqeave :refer [defc]]))
 
@@ -75,11 +76,16 @@
       (.catch (fn [_] {:ok false :error "Could not reach the server. Check your connection and try again."}))))
 
 (defn SignupForm []
-  (let [[name set-name] (createSignal "")
-        [email set-email] (createSignal "")
-        [company set-company] (createSignal "")
-        [role set-role] (createSignal "")
+  (let [known (prefill/current)
+        invited (prefill/named?)
+        [name set-name] (createSignal (:name known))
+        [email set-email] (createSignal (:email known))
+        [company set-company] (createSignal (:company known))
+        [role set-role] (createSignal (:role known))
         [consent set-consent] (createSignal false)
+        ;; An invited visitor already has their details; show them as a
+        ;; line they can open rather than as fields they must scroll past.
+        [editing set-editing] (createSignal (not invited))
         [website set-website] (createSignal "")
         [status set-status] (createSignal "idle")
         [error set-error] (createSignal "")
@@ -101,23 +107,33 @@
                   [:p {} "We've sent a confirmation with a calendar invite to "
                    [:b {} (email)] ". The join link follows by email before we start."]]
             #jsx [:form {:onSubmit submit :novalidate true}
-                  [:h3 {} "Save your seat"]
-                  [:p {:class "form-note"} "Free, online, 45 minutes. We send the join link by email."]
-                  [:label {:for "su-name"} "Name"]
-                  [:input {:id "su-name" :name "name" :autocomplete "name" :required true
-                           :value (name) :onInput #(set-name (.. % -target -value))}]
+                  [:h3 {} (if invited (str "Save your seat, " (prefill/first-name)) "Save your seat")]
+                  [:p {:class "form-note"}
+                   (if invited
+                     "Free, online, 45 minutes. Add your email and you're in."
+                     "Free, online, 45 minutes. We send the join link by email.")]
                   [:label {:for "su-email"} "Work email"]
                   [:input {:id "su-email" :name "email" :type "email" :autocomplete "email" :required true
+                           :autofocus invited :placeholder "you@company.se"
                            :value (email) :onInput #(set-email (.. % -target -value))}]
-                  [:div {:class "row2"}
-                   [:div {}
-                    [:label {:for "su-company"} "Company " [:span {:class "opt"} "(optional)"]]
-                    [:input {:id "su-company" :name "company" :autocomplete "organization"
-                             :value (company) :onInput #(set-company (.. % -target -value))}]]
-                   [:div {}
-                    [:label {:for "su-role"} "Role " [:span {:class "opt"} "(optional)"]]
-                    [:input {:id "su-role" :name "role" :autocomplete "organization-title"
-                             :value (role) :onInput #(set-role (.. % -target -value))}]]]
+                  (if (editing)
+                    #jsx [:<>
+                          [:label {:for "su-name"} "Name"]
+                          [:input {:id "su-name" :name "name" :autocomplete "name" :required true
+                                   :value (name) :onInput #(set-name (.. % -target -value))}]
+                          [:div {:class "row2"}
+                           [:div {}
+                            [:label {:for "su-company"} "Company " [:span {:class "opt"} "(optional)"]]
+                            [:input {:id "su-company" :name "company" :autocomplete "organization"
+                                     :value (company) :onInput #(set-company (.. % -target -value))}]]
+                           [:div {}
+                            [:label {:for "su-role"} "Role " [:span {:class "opt"} "(optional)"]]
+                            [:input {:id "su-role" :name "role" :autocomplete "organization-title"
+                                     :value (role) :onInput #(set-role (.. % -target -value))}]]]]
+                    #jsx [:p {:class "signup-who"}
+                          [:span {} (name) (when (not= "" (company)) (str " · " (company)))]
+                          [:button {:type "button" :class "linkish" :onClick #(set-editing true)}
+                           "Not you?"]])
                   [:div {:class "hp" :aria-hidden "true"}
                    [:label {:for "su-website"} "Website"]
                    [:input {:id "su-website" :name "website" :tabindex "-1" :autocomplete "off"
@@ -135,19 +151,18 @@
 
 (defn WebinarPage []
   #jsx [:<>
-        [:section {:class "hero page-hero"}
+        [:section {:class "hero page-hero webinar-hero"}
          [Starfield]
-         [:div {:class "wrap hero-inner"}
-          [:span {:class "pill"} "Webinar"]
-          [:h1 {:class "page-title"} (:title webinar)]
-          [:p {:class "lead"} (:summary webinar)]
-          [Countdown {:ident [:webinar/id 0]}]]]
-        [:section {:class "band"}
-         [:div {:class "wrap webinar"}
-          [:div {:class "stack"}
+         [:div {:class "wrap webinar-top"}
+          [:div {:class "webinar-intro"}
+           [:span {:class "pill"} "Webinar"]
+           [:h1 {:class "page-title"} (:title webinar)]
+           [:p {:class "lead"} (:summary webinar)]]
+          [:div {:class "webinar-form"} [SignupForm]]
+          [:div {:class "webinar-when"} [Countdown {:ident [:webinar/id 0]}]]
+          [:div {:class "webinar-agenda"}
            [:h2 {} "What we'll cover"]
            [:ul {:class "agenda"}
             (mapv (fn [[t d]] #jsx [:li {} [:b {} t] [:span {} d]]) (:agenda webinar))]
            [:p {:class "form-note"}
-            "For IT and platform teams weighing what comes after VMware. Can't make it? Register anyway and we'll send you the recording."]]
-          [SignupForm]]]])
+            "For IT and platform teams weighing what comes after VMware. Can't make it? Register anyway and we'll send you the recording."]]]]])

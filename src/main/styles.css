@@ -189,8 +189,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .signup .row2 > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .signup .check { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-weight: 500; color: var(--muted); margin-top: 14px; }
 .signup .check input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--signal); }
-.signup button { margin-top: 14px; align-self: flex-start; cursor: pointer; font: inherit; font-weight: 600; }
-.signup button:disabled { opacity: 0.6; cursor: progress; }
+.signup button[type="submit"] { margin-top: 14px; align-self: flex-start; cursor: pointer; font: inherit; font-weight: 600; }
+.signup button[type="submit"]:disabled { opacity: 0.6; cursor: progress; }
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .form-note { margin: 0; color: var(--muted); font-size: 15px; }
 .form-error { margin: 8px 0 0; color: #ff8a7a; font-size: 15px; }
@@ -270,3 +270,75 @@ footer a:hover { color: var(--accent); }
 .guide .prose blockquote p:first-child strong:first-child { display: block; margin-bottom: 4px; color: var(--fg); }
 .guide .prose blockquote p:last-child { margin-bottom: 0; }
 @media (max-width: 640px) { .guide-get { flex-direction: column; align-items: flex-start; } }
+
+/* Webinar: the form sits beside the title, in view without scrolling.
+   Source order is intro, form, countdown, agenda, so on a narrow screen
+   the form follows the title directly instead of sitting below the fold. */
+.webinar-hero .wrap.webinar-top {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  column-gap: 56px;
+  row-gap: 40px;
+  align-items: start;
+  padding-block: 104px 96px;
+}
+.webinar-intro { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; min-width: 0; }
+.webinar-intro .page-title { font-size: clamp(32px, 4.2vw, 52px); max-width: 15ch; }
+.webinar-intro .lead { font-size: 18px; max-width: 42ch; text-align: left; }
+.webinar-form { grid-column: 2; grid-row: 1 / span 3; min-width: 0; }
+.webinar-when { grid-column: 1; grid-row: 2; min-width: 0; }
+.webinar-when .countdown { gap: 16px; margin-top: 0; }
+.webinar-when .countdown div { width: 66px; }
+.webinar-when .countdown b { font-size: 32px; color: var(--fg); }
+.webinar-when .countdown-note { margin-top: 10px; }
+.webinar-agenda { grid-column: 1; grid-row: 3; min-width: 0; }
+.webinar-agenda h2 { text-align: left; max-width: 16ch; font-size: clamp(26px, 3vw, 34px); margin-bottom: 20px; }
+.webinar-agenda .form-note { margin-top: 18px; }
+
+/* The card lifts off the starfield: lighter face, accent edge, shadow. */
+.webinar-form .signup {
+  position: relative;
+  background: rgba(16, 16, 19, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid #30303a;
+  border-radius: 14px;
+  padding: 32px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+.webinar-form .signup::before {
+  content: ""; position: absolute; inset: -1px -1px auto; height: 3px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(90deg, var(--accent), var(--signal));
+}
+.webinar-form .signup h3 { font-size: 26px; }
+.webinar-form .signup input:not([type="checkbox"]) { background: #09090b; border-color: #35353f; }
+.webinar-form .signup input:not([type="checkbox"]):hover { border-color: #45454f; }
+.webinar-form .signup button[type="submit"] { align-self: stretch; justify-content: center; padding: 13px 16px; font-size: 17px; }
+
+@media (max-width: 980px) {
+  .webinar-hero .wrap.webinar-top { grid-template-columns: 1fr; row-gap: 22px; padding-block: 44px 56px; }
+  .webinar-intro, .webinar-form, .webinar-when, .webinar-agenda { grid-column: 1; grid-row: auto; }
+  .webinar-intro { gap: 12px; }
+  .webinar-intro .page-title { font-size: clamp(26px, 6.4vw, 34px); max-width: none; }
+  /* On a phone every line costs a scroll before the button. The pill
+     repeats the nav, and the summary repeats the agenda below. */
+  .webinar-intro .pill, .webinar-intro .lead { display: none; }
+  .webinar-form .signup { padding: 20px; }
+  .webinar-form .signup h3 { font-size: 21px; }
+  .webinar-form .signup .form-note { font-size: 14px; }
+  .webinar-form .signup label { margin-top: 6px; }
+  .webinar-form .signup .check { font-size: 13.5px; margin-top: 12px; }
+  .webinar-form .signup .signup-who { margin-top: 10px; padding: 9px 11px; font-size: 14.5px; }
+  .webinar-form .signup button[type="submit"] { margin-top: 12px; padding: 12px 16px; font-size: 16px; }
+  .webinar-when .countdown { gap: 12px; }
+  .webinar-when .countdown div { width: 58px; }
+  .webinar-when .countdown b { font-size: 26px; }
+}
+
+/* An invited visitor's details, shown as a line instead of fields. */
+.signup-who { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 14px 0 0; padding: 11px 12px; border: 1px dashed #35353f; border-radius: 6px; color: var(--fg); font-size: 15px; }
+.signup-who > span { min-width: 0; overflow-wrap: anywhere; }
+.linkish { background: none; border: 0; padding: 0; margin: 0; font: inherit; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.linkish:hover { color: var(--fg); }
