@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "procuring-kubernetes",
+    "lang": "en",
+    "langName": "English",
+    "alt": "upphandla-kubernetes",
+    "date": "2026-12-27",
+    "tag": "Guide",
+    "title": "Procuring a Kubernetes platform",
+    "subtitle": "How to scope, specify and evaluate a container platform with observability, delivery and middleware — without writing a requirement only your incumbent can meet.",
+    "summary": "A vendor-neutral buyer's guide: the six layers of a platform, requirements that discriminate, Swedish procurement routes, evaluation and exit. With a requirement checklist and an RFI question set to copy.",
+    "pages": 16
+  },
+  {
+    "slug": "upphandla-kubernetes",
+    "lang": "sv",
+    "langName": "Svenska",
+    "alt": "procuring-kubernetes",
+    "date": "2026-12-27",
+    "tag": "Guide",
+    "title": "Att upphandla en Kubernetes-plattform",
+    "subtitle": "Hur ni avgränsar, kravställer och utvärderar en containerplattform med observerbarhet, leverans och middleware — utan att skriva ett krav som bara er nuvarande leverantör kan möta.",
+    "summary": "En leverantörsneutral guide för köpare: plattformens sex lager, krav som skiljer leverantörer åt, upphandlingsvägar i Sverige, utvärdering och avveckling. Med kravchecklista och RFI-frågor att kopiera.",
+    "pages": 16
+  }
+]

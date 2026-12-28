@@ -1,0 +1,118 @@
+/* Print styles for the guides. scripts/build-guides.mjs renders each
+   guide's Markdown into <main class="guide-body"> behind a cover, so
+   everything below styles Markdown output: headings, tables, lists,
+   blockquotes (which are the callout boxes) and task lists (the
+   checklists). */
+
+:root{
+  --ink:#121214; --body:#2e2e34; --muted:#6b6b75; --line:#d9d9e0; --rule:#ebebf0;
+  --accent:#f9a31a; --bg:#000000; --tint:#fdf4e4;
+  --font-logo:"Montserrat",Arial Black,sans-serif;
+  --font-body:"Plus Jakarta Sans",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+
+@page{ size:A4; margin:17mm 16mm 16mm; }
+@page :first{ margin:0; }
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family:var(--font-body); color:var(--body);
+  font-size:9.5pt; line-height:1.46;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+p{ margin:0 0 7pt; }
+a{ color:var(--ink); text-decoration:none; }
+strong{ color:var(--ink); font-weight:700; }
+code{ font-family:var(--font-mono); font-size:8.4pt; background:#f4f4f7; padding:0.5pt 2.5pt; border-radius:2px; }
+
+/* ---------- Cover ---------- */
+.cover{
+  background:var(--bg); color:#fff; height:297mm; padding:24mm 20mm 18mm;
+  display:flex; flex-direction:column; page-break-after:always; position:relative; overflow:hidden;
+}
+.cover::after{
+  content:""; position:absolute; right:-70mm; top:-70mm; width:170mm; height:170mm;
+  border-radius:50%; border:1px solid rgba(249,163,26,.26);
+}
+.cover::before{
+  content:""; position:absolute; right:-40mm; bottom:-80mm; width:150mm; height:150mm;
+  border-radius:50%; border:1px solid rgba(255,255,255,.07);
+}
+.wordmark{ font-family:var(--font-logo); font-weight:900; font-size:30pt; color:var(--accent); letter-spacing:.01em; line-height:1; }
+.cover .kicker{
+  font-family:var(--font-mono); font-size:8.2pt; letter-spacing:.17em; text-transform:uppercase;
+  color:var(--accent); margin:auto 0 9mm; position:relative; z-index:1;
+}
+.cover h1{
+  font-family:var(--font-logo); color:#fff; font-size:33pt; line-height:1.07; font-weight:800;
+  letter-spacing:-.016em; max-width:150mm; margin:0; position:relative; z-index:1;
+}
+.cover .sub{ color:#c9c9d2; font-size:12pt; line-height:1.45; margin-top:7mm; max-width:140mm; font-weight:400; position:relative; z-index:1; }
+.rule-accent{ width:38mm; height:3px; background:var(--accent); margin:11mm 0 0; position:relative; z-index:1; }
+.cover .foot{
+  margin-top:auto; padding-top:9mm; border-top:1px solid #26262c; display:flex;
+  justify-content:space-between; align-items:flex-end; font-size:8.6pt; color:#8f8f9b; position:relative; z-index:1;
+}
+.cover .foot b{ color:#fff; font-weight:600; display:block; margin-bottom:2pt; }
+
+/* ---------- Headings ---------- */
+.guide-body h2,.guide-body h3,.guide-body h4{ font-family:var(--font-logo); color:var(--ink); margin:0; }
+
+/* Each "## " starts a section, and each section starts a page. */
+.guide-body h2{
+  page-break-before:always; break-before:page;
+  font-size:17pt; font-weight:800; letter-spacing:-.012em; line-height:1.12;
+  border-bottom:2px solid var(--ink); padding-bottom:2.6mm; margin-bottom:5mm;
+}
+.guide-body > h2:first-child{ page-break-before:avoid; break-before:avoid; }
+
+.guide-body h3{ font-size:11pt; font-weight:700; margin:5.5mm 0 2mm; letter-spacing:-.008em; }
+.guide-body h4{ font-size:9.4pt; font-weight:700; margin:4.5mm 0 1.5mm; }
+.guide-body h2+p{ font-size:10.6pt; line-height:1.5; color:var(--ink); margin-bottom:5mm; }
+.guide-body h2,.guide-body h3,.guide-body h4{ page-break-after:avoid; break-after:avoid; }
+
+/* ---------- Lists ---------- */
+.guide-body ul,.guide-body ol{ margin:0 0 7pt; padding-left:4.6mm; }
+.guide-body li{ margin-bottom:2.4pt; }
+.guide-body li::marker{ color:var(--accent); }
+.guide-body ol{ padding-left:5.6mm; }
+
+/* Task lists ("- [ ] …") are the checklists: a box, not a bullet. */
+.guide-body li:has(> input[type="checkbox"]){ list-style:none; margin-left:-4.6mm; padding-left:6.5mm; position:relative; }
+.guide-body input[type="checkbox"]{
+  appearance:none; -webkit-appearance:none; position:absolute; left:0; top:1.6pt;
+  width:3.2mm; height:3.2mm; border:1px solid var(--accent); border-radius:1px; background:#fff; margin:0;
+}
+
+/* ---------- Tables ---------- */
+.guide-body table{ width:100%; border-collapse:collapse; margin:2.6mm 0 5mm; font-size:8.9pt; }
+.guide-body th{
+  text-align:left; font-family:var(--font-logo); font-weight:700; font-size:8.1pt; text-transform:uppercase;
+  letter-spacing:.07em; color:var(--ink); border-bottom:1.5px solid var(--ink); padding:2.6mm 3mm 2mm 0;
+}
+.guide-body td{ padding:2.3mm 3mm 2.3mm 0; border-bottom:1px solid var(--rule); vertical-align:top; }
+.guide-body td:last-child,.guide-body th:last-child{ padding-right:0; }
+.guide-body tr{ page-break-inside:avoid; break-inside:avoid; }
+/* A row of empty cells is a form to fill in by hand: give it height. */
+.guide-body td:empty{ height:7mm; }
+
+/* ---------- Callouts ---------- */
+.guide-body blockquote{
+  border:1px solid var(--line); border-left:3px solid var(--accent);
+  background:var(--tint); padding:3.6mm 4.5mm; margin:3.5mm 0 5mm;
+  page-break-inside:avoid; break-inside:avoid;
+}
+/* The first line of a callout, "> **Title**", is its heading. Markdown
+   keeps it in the same paragraph as the body, so set it on its own. */
+.guide-body blockquote p:first-child strong:first-child{
+  display:block; font-family:var(--font-logo); font-size:9.4pt; margin-bottom:1.5pt;
+}
+.guide-body blockquote p:last-child{ margin-bottom:0; }
+
+/* ---------- Web ---------- */
+/* The site renders the same Markdown into .guide-prose; only the parts
+   that differ from the site's own .prose are set here. */
+.guide-prose li:has(> input[type="checkbox"]){ list-style:none; }
+.guide-prose input[type="checkbox"]{ accent-color:#f9a31a; margin-right:6px; }

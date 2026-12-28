@@ -2,3 +2,4 @@ node_modules/
 dist/
 .w8s-local/
 .DS_Store
+docs/
