@@ -13,7 +13,10 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- define "w3t-web.env" -}}
 - { name: SITE_URL, value: {{ .Values.app.siteUrl | quote }} }
 - { name: NOTIFY_TO, value: {{ .Values.app.notifyTo | quote }} }
-- { name: WEBINAR_JOIN_URL, value: {{ .Values.app.webinarJoinUrl | quote }} }
+- { name: WEBINAR_JOIN_URL, value: {{ .Values.app.webinarJoinUrl | default "" | quote }} }
+{{- range $lang, $url := .Values.app.webinarJoinUrls }}
+- { name: WEBINAR_JOIN_URL_{{ $lang | upper }}, value: {{ $url | default "" | quote }} }
+{{- end }}
 - { name: MAILGUN_DOMAIN, value: {{ .Values.app.mailgun.domain | quote }} }
 - { name: MAILGUN_URL, value: {{ .Values.app.mailgun.url | quote }} }
 - { name: HUBSPOT_PORTAL_ID, value: {{ .Values.app.hubspot.portalId | quote }} }

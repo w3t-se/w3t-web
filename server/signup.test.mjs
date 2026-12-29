@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   validateSignup, webinarInvite, confirmationEmail, formatStart, rateLimiter, joinLinkEmail,
-  reminderMessage, reminderDue, reminderTemplateHtml, reminderTemplate,
+  reminderMessage, reminderDue, reminderTemplateHtml, reminderTemplate, withJoinUrl, joinUrl,
 } from './signup.mjs';
 
 const webinars = JSON.parse(fs.readFileSync(new URL('../webinar.json', import.meta.url), 'utf8'));
@@ -131,4 +131,35 @@ test('a signup is validated against the webinar it names, not the default', () =
   assert.notEqual(webinar.start, english.start);
   assert.equal(validateSignup(good, english).ok, true);
   assert.equal(validateSignup({ ...good, consent: false }, english).error, english.errors.consent);
+});
+
+// The two webinars are separate events on separate dates, so a shared
+// room would put everyone in the wrong meeting at the wrong time.
+test('each webinar takes its join link from its own language variable', () => {
+  const env = {
+    WEBINAR_JOIN_URL_SV: 'https://meet.google.com/aaa-bbbb-ccc',
+    WEBINAR_JOIN_URL_EN: 'https://meet.google.com/ddd-eeee-fff',
+  };
+  assert.equal(joinUrl(withJoinUrl(webinar, env)), 'https://meet.google.com/aaa-bbbb-ccc');
+  assert.equal(joinUrl(withJoinUrl(english, env)), 'https://meet.google.com/ddd-eeee-fff');
+});
+
+test('a webinar with no language variable falls back to the shared one', () => {
+  const env = { WEBINAR_JOIN_URL: 'https://meet.google.com/ggg-hhhh-iii' };
+  assert.equal(joinUrl(withJoinUrl(english, env)), 'https://meet.google.com/ggg-hhhh-iii');
+});
+
+test('a language variable wins over the shared one', () => {
+  const env = {
+    WEBINAR_JOIN_URL: 'https://meet.google.com/ggg-hhhh-iii',
+    WEBINAR_JOIN_URL_EN: 'https://meet.google.com/ddd-eeee-fff',
+  };
+  assert.equal(joinUrl(withJoinUrl(english, env)), 'https://meet.google.com/ddd-eeee-fff');
+  // The Swedish webinar has no variable of its own here, so it still
+  // falls back rather than borrowing the English room.
+  assert.equal(joinUrl(withJoinUrl(webinar, env)), 'https://meet.google.com/ggg-hhhh-iii');
+});
+
+test('a webinar with no room at all reports no join link', () => {
+  assert.equal(joinUrl(withJoinUrl(english, {})), null);
 });

@@ -9,6 +9,7 @@ import { createMailer } from './mailer.mjs';
 import { createHubspot, hubspotSubmission } from './hubspot.mjs';
 import {
   validateSignup, webinarInvite, confirmationEmail, notificationEmail, rateLimiter, consentText,
+  withJoinUrl,
 } from './signup.mjs';
 import { headFor, renderPage, robotsTxt, sitemapXml } from './pages.mjs';
 
@@ -21,8 +22,8 @@ const PORT = Number(process.env.PORT || 8080);
 
 // One entry per language, each its own event with its own date, mailing
 // list and HubSpot properties. The first is the default: Swedish.
-const webinars = JSON.parse(fs.readFileSync(WEBINAR_FILE, 'utf8'))
-  .map((w) => ({ ...w, joinUrl: process.env.WEBINAR_JOIN_URL || '' }));
+// Not .map(withJoinUrl): map would pass the index as its env argument.
+const webinars = JSON.parse(fs.readFileSync(WEBINAR_FILE, 'utf8')).map((w) => withJoinUrl(w));
 const webinar = webinars[0];
 
 /** The webinar a signup names, by id. Never trust the body: unknown ids

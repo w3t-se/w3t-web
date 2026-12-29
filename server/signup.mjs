@@ -57,9 +57,26 @@ function utcParts(date) {
 }
 
 /**
+ * Puts the join link on one webinar, read from the environment.
+ *
+ * Each entry in webinar.json is its own event on its own date, so they do
+ * not share a room: the link comes from WEBINAR_JOIN_URL_<LANG> (chart:
+ * app.webinarJoinUrls), and plain WEBINAR_JOIN_URL is the fallback for a
+ * deployment that runs a single webinar. A webinar whose room is not set
+ * yet gets an empty string, which joinUrl() reports as null.
+ *
+ * Every caller that loads webinar.json goes through this, so the link is
+ * resolved the same way for the site, the reminders and the join mail.
+ */
+export function withJoinUrl(webinar, env = process.env) {
+  const key = `WEBINAR_JOIN_URL_${String(webinar.lang || '').toUpperCase()}`;
+  return { ...webinar, joinUrl: env[key] || env.WEBINAR_JOIN_URL || '' };
+}
+
+/**
  * Where to join, or null before it is set. The server puts it on the
- * webinar from WEBINAR_JOIN_URL (chart: app.webinarJoinUrl), never from
- * webinar.json: that file is bundled into the public site.
+ * webinar with withJoinUrl(), never from webinar.json: that file is
+ * bundled into the public site.
  */
 export function joinUrl(webinar) {
   const url = typeof webinar.joinUrl === 'string' ? webinar.joinUrl.trim() : '';

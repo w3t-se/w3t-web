@@ -18,21 +18,40 @@ service:
 # The signup server's settings (server/README in the repo's README.md).
 app:
   siteUrl: https://w3t.se
-  # The webinar's join link (e.g. a Google Meet link). Server-side only:
-  # it goes in confirmation emails, the calendar invite and
+  # The join link per webinar language (e.g. a Google Meet link), keyed by
+  # the lang of the matching entry in webinar.json. Each webinar is its own
+  # event on its own date, so they must not share a room. Server-side only:
+  # these go in confirmation emails, the calendar invite and
   # server/send-join-link.mjs, never on the public site.
-  webinarJoinUrl: https://meet.google.com/txf-hqyd-mmg
+  webinarJoinUrls:
+    sv: https://meet.google.com/txf-hqyd-mmg
+    # The English webinar (28 January) has no room yet. Until this is set,
+    # its reminder CronJobs are not rendered and send-join-link.mjs
+    # --lang en refuses to run.
+    en: ""
+  # Fallback for any language with no entry above. Leave empty when every
+  # webinar has its own room.
+  webinarJoinUrl: ""
   notifyTo: info@w3t.se
-  # Reminders to the webinar's Mailgun list (server/send-reminder.mjs),
-  # through the Mailgun template "webinar-reminder". Each CronJob sends
-  # only when its reminder is due (week: 6-8 days before the start, day:
-  # 12-36 hours before), so firing again a year later sends nothing.
-  # Cron fields are in timeZone. Webinar: Thursday 21 January 2027, 16:30.
+  # Reminders to each webinar's Mailgun list (server/send-reminder.mjs),
+  # through the Mailgun templates "webinar-reminder" (en) and
+  # "webinar-reminder-sv". Each CronJob sends only when its reminder is due
+  # (week: 6-8 days before the start, day: 12-36 hours before), so firing
+  # again a year later sends nothing.
   reminders:
     enabled: true
     timeZone: Europe/Stockholm
-    week: "0 10 14 1 *"   # Thursday 14 January, 10:00
-    day: "0 10 20 1 *"    # Wednesday 20 January, 10:00
+    # One entry per webinar, matched to webinar.json by lang. A language
+    # with no join link above is skipped. Cron fields are in timeZone.
+    schedules:
+      # Swedish webinar: Thursday 21 January 2027, 16:30.
+      - lang: sv
+        week: "0 10 14 1 *"   # Thursday 14 January, 10:00
+        day: "0 10 20 1 *"    # Wednesday 20 January, 10:00
+      # English webinar: Thursday 28 January 2027, 16:30.
+      - lang: en
+        week: "0 10 21 1 *"   # Thursday 21 January, 10:00
+        day: "0 10 27 1 *"    # Wednesday 27 January, 10:00
   # Each signup is also submitted to this HubSpot form (Forms API, no
   # token), which creates or updates the contact. Empty formGuid: off.
   hubspot:

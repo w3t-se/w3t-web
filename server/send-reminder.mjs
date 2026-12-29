@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMailer } from './mailer.mjs';
 import {
-  reminderTemplate, reminderTemplateHtml, reminderMessage, reminderDue,
+  reminderTemplate, reminderTemplateHtml, reminderMessage, reminderDue, withJoinUrl,
 } from './signup.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -38,7 +38,7 @@ function selectWebinar(file, argv) {
   }
   const chosen = lang ? all.find((w) => w.lang === lang) : all[0];
   console.log(`webinar: ${chosen.title} (${chosen.lang}), ${chosen.start}`);
-  return { ...chosen, joinUrl: process.env.WEBINAR_JOIN_URL || '' };
+  return withJoinUrl(chosen);
 }
 
 

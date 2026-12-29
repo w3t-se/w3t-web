@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMailer } from './mailer.mjs';
-import { joinLinkEmail, joinUrl } from './signup.mjs';
+import { joinLinkEmail, joinUrl, withJoinUrl } from './signup.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const WEBINAR_FILE = process.env.WEBINAR_FILE || path.resolve(here, '../webinar.json');
@@ -32,7 +32,7 @@ function selectWebinar(file, argv) {
   }
   const chosen = lang ? all.find((w) => w.lang === lang) : all[0];
   console.log(`webinar: ${chosen.title} (${chosen.lang}), ${chosen.start}`);
-  return { ...chosen, joinUrl: process.env.WEBINAR_JOIN_URL || '' };
+  return withJoinUrl(chosen);
 }
 
 
@@ -44,7 +44,7 @@ if (testIdx >= 0 && !test) fail('--test needs an address');
 if (!test && !yes) fail('nothing sent: add --test ADDRESS for a preview, or --yes to send to the list');
 
 const webinar = selectWebinar(WEBINAR_FILE, args);
-if (!joinUrl(webinar)) fail('no join link: set app.webinarJoinUrl in the chart (WEBINAR_JOIN_URL)');
+if (!joinUrl(webinar)) fail(`no join link for ${webinar.lang}: set app.webinarJoinUrls.${webinar.lang} in the chart (WEBINAR_JOIN_URL_${webinar.lang.toUpperCase()})`);
 
 const mailer = createMailer();
 if (!mailer) fail('MAILGUN_API_KEY is not set');

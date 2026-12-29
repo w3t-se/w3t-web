@@ -1,16 +1,19 @@
-{{- if and .Values.app.reminders.enabled .Values.app.webinarJoinUrl }}
+{{- if .Values.app.reminders.enabled }}
+{{- range $s := .Values.app.reminders.schedules }}
+{{- $join := or (index $.Values.app.webinarJoinUrls $s.lang) $.Values.app.webinarJoinUrl }}
+{{- if $join }}
 {{- range $kind := list "week" "day" }}
 ---
-# The {{ $kind }} reminder to the webinar's Mailgun list. send-reminder.mjs
+# The {{ $kind }} reminder to the {{ $s.lang }} webinar's Mailgun list. send-reminder.mjs
 # sends only when this reminder is due, so a run outside its window (or
 # next year) is a no-op. Never retried: a retry could send twice.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: {{ $.Release.Name }}-reminder-{{ $kind }}
+  name: {{ $.Release.Name }}-reminder-{{ $s.lang }}-{{ $kind }}
   labels: {{- include "w3t-web.labels" $ | nindent 4 }}
 spec:
-  schedule: {{ index $.Values.app.reminders $kind | quote }}
+  schedule: {{ index $s $kind | quote }}
   timeZone: {{ $.Values.app.reminders.timeZone | quote }}
   concurrencyPolicy: Forbid
   startingDeadlineSeconds: 3600
@@ -42,12 +45,14 @@ spec:
             - name: reminder
               image: "{{ $.Values.image.repository }}:{{ $.Values.image.tag }}"
               imagePullPolicy: {{ $.Values.image.pullPolicy }}
-              command: ["node", "server/send-reminder.mjs", {{ $kind | quote }}, "--yes"]
+              command: ["node", "server/send-reminder.mjs", {{ $kind | quote }}, "--lang", {{ $s.lang | quote }}, "--yes"]
               env: {{- include "w3t-web.env" $ | nindent 16 }}
               resources: {{- toYaml $.Values.resources | nindent 16 }}
               securityContext:
                 allowPrivilegeEscalation: false
                 readOnlyRootFilesystem: true
                 capabilities: { drop: [ALL] }
+{{- end }}
+{{- end }}
 {{- end }}
 {{- end }}

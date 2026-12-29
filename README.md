@@ -143,10 +143,27 @@ The consent tick covers the join link and the recording, not marketing email.
 
 ### The join link
 
-Set it in `chart/w3t-web/values.yaml` (`app.webinarJoinUrl`, e.g. a Google
-Meet link) and push. It stays server-side: never on the public site or in
-`/api/webinar`. From then on, confirmation emails and calendar invites carry
-it. To send it to everyone who registered earlier, run this in the pod:
+Each webinar is its own event on its own date, so they must not share a
+room. Set one link per language in `chart/w3t-web/values.yaml` under
+`app.webinarJoinUrls` (keyed by the `lang` of the matching entry in
+`webinar.json`, e.g. a Google Meet link) and push:
+
+```yaml
+  webinarJoinUrls:
+    sv: https://meet.google.com/txf-hqyd-mmg
+    en: ""
+```
+
+The server reads these as `WEBINAR_JOIN_URL_SV` and `WEBINAR_JOIN_URL_EN`,
+falling back to `app.webinarJoinUrl` for any language with no entry of its
+own. They stay server-side: never on the public site or in `/api/webinar`.
+From then on, confirmation emails and calendar invites carry the right one.
+
+A webinar whose room is not booked yet is left empty. Its reminder CronJobs
+are then not rendered at all, and `send-join-link.mjs --lang en` refuses to
+run, rather than mailing everyone a link to the wrong meeting.
+
+To send the link to everyone who registered earlier, run this in the pod:
 
 ```console
 kubectl -n w3t-web exec deploy/w3t-web -- node server/send-join-link.mjs --test you@w3t.se   # one preview
@@ -155,10 +172,26 @@ kubectl -n w3t-web exec deploy/w3t-web -- node server/send-join-link.mjs --yes  
 
 ### Reminders
 
-Two CronJobs in the chart send reminders to the list, one week and one day
-before (`app.reminders` in `chart/w3t-web/values.yaml`, Stockholm time). They
-send through a Mailgun template per language — `webinar-reminder` for
-English and `webinar-reminder-sv` for Swedish — which
+Each webinar gets its own pair of CronJobs, one week and one day before, from
+`app.reminders.schedules` in `chart/w3t-web/values.yaml` (Stockholm time).
+Entries are matched to `webinar.json` by `lang`, and each job passes that
+`--lang` through to the script:
+
+```yaml
+    schedules:
+      - lang: sv
+        week: "0 10 14 1 *"
+        day: "0 10 20 1 *"
+```
+
+Adding a webinar to `webinar.json` means adding its room and its schedules
+here too, or it sends nothing. `server/chart-values.test.mjs` fails when the
+two files disagree, and also when two webinars point at the same room or a
+reminder is scheduled on or after its own webinar.
+
+Reminders go out through a Mailgun template per language — `webinar-reminder`
+for English and `webinar-reminder-sv` for Swedish.
+
 Both `send-reminder.mjs` and `send-join-link.mjs` act on one webinar: the
 first entry in `webinar.json` by default, or `--lang en` for another. They
 print which one they picked before sending, so check that line first.
