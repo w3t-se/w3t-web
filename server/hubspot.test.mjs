@@ -31,14 +31,24 @@ test('the webinar status becomes registered and its source gets the tag', () => 
 
 test('webinar.json names the HubSpot properties for its webinar', async () => {
   const fs = await import('node:fs');
-  const w = JSON.parse(fs.readFileSync(new URL('../webinar.json', import.meta.url), 'utf8'));
-  assert.match(w.hubspot.statusProperty, /^webinar_\w+_status$/);
-  assert.match(w.hubspot.sourceProperty, /^webinar_\w+_source$/);
+  const all = JSON.parse(fs.readFileSync(new URL('../webinar.json', import.meta.url), 'utf8'));
+  for (const w of all) {
+    assert.match(w.hubspot.statusProperty, /^webinar_\w+_status$/, w.lang);
+    assert.match(w.hubspot.sourceProperty, /^webinar_\w+_source$/, w.lang);
+  }
+  // Each language is its own event, so the two must not share a list.
+  assert.equal(new Set(all.map((w) => w.mailingList)).size, all.length);
+  assert.equal(new Set(all.map((w) => w.hubspot.statusProperty)).size, all.length);
 });
 
-test('the page URI carries the source tag', () => {
+test('the page URI is the page they signed up on, with the source tag', async () => {
   assert.equal(hubspotSubmission(signup, opts).context.pageUri, 'https://w3t.se/webinar?src=li-ads-a-cost');
   assert.equal(hubspotSubmission({ ...signup, src: '' }, opts).context.pageUri, 'https://w3t.se/webinar');
+  // The English webinar is its own page, and must not report the Swedish one.
+  const fs = await import('node:fs');
+  const all = JSON.parse(fs.readFileSync(new URL('../webinar.json', import.meta.url), 'utf8'));
+  const en = all.find((w) => w.lang === 'en');
+  assert.equal(hubspotSubmission(signup, { ...opts, webinar: en }).context.pageUri, 'https://w3t.se/webinar/en?src=li-ads-a-cost');
 });
 
 test('hutk is kept only when it looks like a HubSpot cookie', () => {
@@ -65,9 +75,18 @@ test('submits to the portal and form, and throws on an error status', async () =
   await assert.rejects(bad.submit({}), /400: INVALID_EMAIL/);
 });
 
-test('the consent text sent to HubSpot is the one the form shows', async () => {
+test('the consent stored is the text that webinar.json shows on the form', async () => {
   const fs = await import('node:fs');
-  const { CONSENT_TEXT } = await import('./signup.mjs');
-  const form = fs.readFileSync(new URL('../src/main/webinar.cljs', import.meta.url), 'utf8');
-  assert.ok(form.includes(JSON.stringify(CONSENT_TEXT)), 'webinar.cljs consent label differs from CONSENT_TEXT');
+  const { consentText } = await import('./signup.mjs');
+  const all = JSON.parse(fs.readFileSync(new URL('../webinar.json', import.meta.url), 'utf8'));
+  for (const w of all) {
+    // The page renders webinar.form.consent, so reading the same field is
+    // what keeps the record and the checkbox from drifting apart.
+    assert.equal(consentText(w), w.form.consent, w.lang);
+    assert.ok(consentText(w).length > 40, `${w.lang} consent text looks empty`);
+  }
+  const page = fs.readFileSync(new URL('../src/main/webinar.cljs', import.meta.url), 'utf8');
+  // The checkbox must render webinar.json's text, not a copy of its own.
+  assert.match(page, /\(:consent \(f\)\)/, 'the form no longer renders the consent text from webinar.json');
+  assert.doesNotMatch(page, /W3T (?:får spara|may store)/, 'consent text is hard-coded in webinar.cljs');
 });

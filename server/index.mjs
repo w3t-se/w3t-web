@@ -8,7 +8,7 @@ import sirv from 'sirv';
 import { createMailer } from './mailer.mjs';
 import { createHubspot, hubspotSubmission } from './hubspot.mjs';
 import {
-  validateSignup, webinarInvite, confirmationEmail, notificationEmail, rateLimiter, CONSENT_TEXT,
+  validateSignup, webinarInvite, confirmationEmail, notificationEmail, rateLimiter, consentText,
 } from './signup.mjs';
 import { headFor, renderPage, robotsTxt, sitemapXml } from './pages.mjs';
 
@@ -19,10 +19,22 @@ const SITE_URL = (process.env.SITE_URL || 'https://w3t.se').replace(/\/$/, '');
 const NOTIFY_TO = process.env.NOTIFY_TO ?? 'info@w3t.se';
 const PORT = Number(process.env.PORT || 8080);
 
-const webinar = {
-  ...JSON.parse(fs.readFileSync(WEBINAR_FILE, 'utf8')),
-  joinUrl: process.env.WEBINAR_JOIN_URL || '',
-};
+// One entry per language, each its own event with its own date, mailing
+// list and HubSpot properties. The first is the default: Swedish.
+const webinars = JSON.parse(fs.readFileSync(WEBINAR_FILE, 'utf8'))
+  .map((w) => ({ ...w, joinUrl: process.env.WEBINAR_JOIN_URL || '' }));
+const webinar = webinars[0];
+
+/** The webinar a signup names, by id. Never trust the body: unknown ids
+ *  fall back to the default rather than selecting nothing. */
+function webinarById(id) {
+  return webinars.find((w) => w.id === id) || webinar;
+}
+/** The language a request asks for, for errors raised before we can read
+ *  which webinar the body names. */
+function webinarByLang(lang) {
+  return webinars.find((w) => w.lang === lang) || webinar;
+}
 const mailer = createMailer();
 const hubspot = createHubspot();
 const allow = rateLimiter({ max: 5, windowMs: 10 * 60 * 1000 });
@@ -42,7 +54,7 @@ const guides = fs.existsSync(GUIDES_FILE) ? JSON.parse(fs.readFileSync(GUIDES_FI
 const indexHtml = fs.readFileSync(path.join(SITE_DIR, 'index.html'), 'utf8');
 
 function page(res, pathname) {
-  const { status, head } = headFor(pathname, { siteUrl: SITE_URL, webinar, posts, guides });
+  const { status, head } = headFor(pathname, { siteUrl: SITE_URL, webinars, posts, guides });
   res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
   res.end(renderPage(indexHtml, head));
 }
@@ -90,54 +102,60 @@ async function readJson(req, limit = 16 * 1024) {
   }
 }
 
-async function signup(req, res) {
-  if (!allow(clientIp(req))) {
-    return json(res, 429, { error: 'Too many signups from your network. Try again in a few minutes.' });
-  }
-  if (new Date(webinar.start).getTime() < Date.now()) {
-    return json(res, 410, { error: 'This webinar has already taken place. Email info@w3t.se for the recording.' });
-  }
-  if (!mailer) {
-    return json(res, 503, { error: 'Signups are not open yet. Email info@w3t.se and we will add you.' });
-  }
+async function signup(req, res, url) {
+  // Before the body is read we only know the language the page asked
+  // with; once it is read, the webinar it names decides the rest.
+  const asked = webinarByLang(url.searchParams.get('lang'));
 
   let body;
   try {
     body = await readJson(req);
   } catch (err) {
-    return json(res, err.status || 400, { error: 'The form was too large to send.' });
+    return json(res, err.status || 400, { error: asked.errors.tooLarge });
   }
-  const result = validateSignup(body);
+
+  const w = webinarById(typeof body?.webinar === 'string' ? body.webinar : '');
+  if (!allow(clientIp(req))) {
+    return json(res, 429, { error: w.errors.rateLimit });
+  }
+  if (new Date(w.start).getTime() < Date.now()) {
+    return json(res, 410, { error: w.errors.past });
+  }
+  if (!mailer) {
+    return json(res, 503, { error: w.errors.closed });
+  }
+
+  const result = validateSignup(body, w);
   if (!result.ok) return json(res, result.status, { error: result.error });
   if (result.bot) return json(res, 200, { ok: true });
 
   const s = result.signup;
   try {
-    await mailer.addToList(webinar.mailingList, {
+    await mailer.addToList(w.mailingList, {
       address: s.email,
       name: s.name,
-      vars: { company: s.company, role: s.role, src: s.src, webinar: webinar.id, signed_up_at: new Date().toISOString() },
-    }, `Webinar: ${webinar.title}`);
-    const mail = confirmationEmail(webinar, s, SITE_URL);
+      vars: { company: s.company, role: s.role, src: s.src, webinar: w.id, signed_up_at: new Date().toISOString() },
+    }, `Webinar: ${w.title}`);
+    const mail = confirmationEmail(w, s, SITE_URL);
     await mailer.send({
       to: s.email,
       ...mail,
-      attachments: [{ filename: 'w3t-webinar.ics', data: webinarInvite(webinar, SITE_URL) }],
+      attachments: [{ filename: 'w3t-webinar.ics', data: webinarInvite(w, SITE_URL) }],
     });
   } catch (err) {
     console.error('signup failed:', err?.status || '', err?.message || err);
-    return json(res, 502, { error: 'We could not register you just now. Try again, or email info@w3t.se.' });
+    return json(res, 502, { error: w.errors.failed });
   }
 
   // HubSpot is a copy for the CRM: the person is registered once Mailgun
   // has them, so a HubSpot failure is logged, not shown to them.
   if (hubspot) {
     const hutk = typeof body.hutk === 'string' ? body.hutk : '';
-    hubspot.submit(hubspotSubmission(s, { siteUrl: SITE_URL, hutk, ipAddress: clientIp(req), consentText: CONSENT_TEXT, webinar }))
+    hubspot.submit(hubspotSubmission(s, { siteUrl: SITE_URL, hutk, ipAddress: clientIp(req), consentText: consentText(w), webinar: w }))
       .catch((err) => console.error('hubspot submit failed:', err?.message || err));
   }
   if (NOTIFY_TO) {
-    mailer.send({ to: NOTIFY_TO, ...notificationEmail(webinar, s) })
+    mailer.send({ to: NOTIFY_TO, ...notificationEmail(w, s) })
       .catch((err) => console.error('notification failed:', err?.message || err));
   }
   return json(res, 200, { ok: true });
@@ -150,19 +168,19 @@ const server = http.createServer((req, res) => {
     return res.end('ok\n');
   }
   if (url.pathname === '/api/webinar' && req.method === 'GET') {
-    const { mailingList, joinUrl, ...pub } = webinar;
-    return json(res, 200, { ...pub, signupOpen: Boolean(mailer) });
+    const pub = webinars.map(({ mailingList, joinUrl, ...rest }) => rest);
+    return json(res, 200, { webinars: pub, signupOpen: Boolean(mailer) });
   }
   if (url.pathname === '/api/webinar/signup') {
     if (req.method !== 'POST') return json(res, 405, { error: 'Use POST.' });
-    return signup(req, res).catch((err) => {
+    return signup(req, res, url).catch((err) => {
       console.error(err);
-      json(res, 500, { error: 'Something failed on our side. Email info@w3t.se and we will add you.' });
+      json(res, 500, { error: webinarByLang(url.searchParams.get('lang')).errors.server });
     });
   }
   if (url.pathname.startsWith('/api/')) return json(res, 404, { error: 'Not found.' });
   if (url.pathname === '/robots.txt') return text(res, 'text/plain; charset=utf-8', robotsTxt(SITE_URL));
-  if (url.pathname === '/sitemap.xml') return text(res, 'application/xml; charset=utf-8', sitemapXml(SITE_URL, webinar, posts, guides));
+  if (url.pathname === '/sitemap.xml') return text(res, 'application/xml; charset=utf-8', sitemapXml(SITE_URL, webinars, posts, guides));
   // One URL per page: /webinar/ and /webinar are the same page to a crawler.
   if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
     res.writeHead(301, { Location: url.pathname.replace(/\/+$/, '') + url.search });

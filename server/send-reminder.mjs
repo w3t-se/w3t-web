@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMailer } from './mailer.mjs';
 import {
-  REMINDER_TEMPLATE, REMINDER_TEMPLATE_HTML, reminderMessage, reminderDue,
+  reminderTemplate, reminderTemplateHtml, reminderMessage, reminderDue,
 } from './signup.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -27,6 +27,20 @@ function fail(msg) {
   console.error(`send-reminder: ${msg}`);
   process.exit(1);
 }
+/** Which webinar to act on: --lang sv (the default) or --lang en. The
+ *  file holds one entry per language, each its own event. */
+function selectWebinar(file, argv) {
+  const all = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const i = argv.indexOf('--lang');
+  const lang = i >= 0 ? argv[i + 1] : null;
+  if (lang && !all.some((w) => w.lang === lang)) {
+    fail(`unknown --lang "${lang}"; the file has: ${all.map((w) => w.lang).join(', ')}`);
+  }
+  const chosen = lang ? all.find((w) => w.lang === lang) : all[0];
+  console.log(`webinar: ${chosen.title} (${chosen.lang}), ${chosen.start}`);
+  return { ...chosen, joinUrl: process.env.WEBINAR_JOIN_URL || '' };
+}
+
 
 const args = process.argv.slice(2);
 const kind = args[0];
@@ -38,10 +52,7 @@ const force = args.includes('--force');
 if (testIdx >= 0 && !test) fail('--test needs an address');
 if (!test && !yes) fail('nothing sent: add --test ADDRESS for a preview, or --yes to send to the list');
 
-const webinar = {
-  ...JSON.parse(fs.readFileSync(WEBINAR_FILE, 'utf8')),
-  joinUrl: process.env.WEBINAR_JOIN_URL || '',
-};
+const webinar = selectWebinar(WEBINAR_FILE, args);
 
 if (!test && !force && !reminderDue(webinar, kind)) {
   console.log(`the ${kind} reminder is not due now (webinar starts ${webinar.start}); nothing sent`);
@@ -59,12 +70,13 @@ if (!mailer) fail('MAILGUN_API_KEY is not set');
 
 const to = test || webinar.mailingList;
 try {
-  const state = await mailer.ensureTemplate(REMINDER_TEMPLATE, {
+  const template = reminderTemplate(webinar);
+  const state = await mailer.ensureTemplate(template, {
     description: 'Webinar reminder (week and day before), managed by w3t-web',
-    html: REMINDER_TEMPLATE_HTML,
+    html: reminderTemplateHtml(webinar),
   });
-  if (state) console.log(`template ${REMINDER_TEMPLATE}: ${state}`);
-  await mailer.sendTemplate({ to, template: REMINDER_TEMPLATE, ...message });
+  if (state) console.log(`template ${template}: ${state}`);
+  await mailer.sendTemplate({ to, template, ...message });
 } catch (err) {
   fail(`Mailgun refused it: ${err?.status || ''} ${err?.message || err}`);
 }

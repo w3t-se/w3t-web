@@ -23,6 +23,7 @@
   #jsx [Router {:root Layout}
         [Route {:path "/" :component Home}]
         [Route {:path "/webinar" :component WebinarPage}]
+        [Route {:path "/webinar/en" :component WebinarPage}]
         [Route {:path "/book" :component BookPage}]
         [Route {:path "/blog" :component BlogIndex}]
         [Route {:path "/blog/:slug" :component BlogPost}]

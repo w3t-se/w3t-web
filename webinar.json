@@ -1,19 +1,280 @@
-{
-  "id": "bare-metal-k8s-2027-01",
-  "title": "Leaving VMware for bare metal Kubernetes",
-  "shortTitle": "Bare Metal K8S",
-  "start": "2027-01-21T16:30:00+01:00",
-  "durationMinutes": 45,
-  "summary": "45 minutes on what to move, what to keep, and what the platform looks like when you land.",
-  "agenda": [
-    ["10 min", "Why teams are leaving VMware, and what it really costs to stay or go."],
-    ["15 min", "Migration paths: VMs on KubeVirt, containerise, or retire."],
-    ["10 min", "Live demo: the landing zone, with segmentation and access built in."],
-    ["10 min", "Questions."]
-  ],
-  "mailingList": "bare-metal-k8s-2027-01@mg.w3t.se",
-  "hubspot": {
-    "statusProperty": "webinar_21jan_status",
-    "sourceProperty": "webinar_21jan_source"
+[
+  {
+    "id": "bare-metal-k8s-2027-01",
+    "path": "/webinar",
+    "lang": "sv",
+    "locale": "sv-SE",
+    "langName": "Svenska",
+    "altPath": "/webinar/en",
+    "altLangName": "English",
+    "title": "Kubernetes i svensk molntjänst eller på egna servrar",
+    "shortTitle": "Kubernetes på egna servrar",
+    "start": "2027-01-21T16:30:00+01:00",
+    "durationMinutes": 45,
+    "summary": "På 45 minuter visar vi hur du går från tomma servrar till ett kluster i drift, och hur du tar dig dit från VMware.",
+    "agenda": [
+      [
+        "8 min",
+        "När det lönar sig att köra själv, och när det inte gör det"
+      ],
+      [
+        "15 min",
+        "Live: från tomma servrar till fungerande kluster"
+      ],
+      [
+        "10 min",
+        "Driften: åtkomst, nätverksregler, driftsättning och uppgraderingar"
+      ],
+      [
+        "7 min",
+        "Från VMware: vad du flyttar och vad du låter vara"
+      ],
+      [
+        "5 min",
+        "Frågor"
+      ]
+    ],
+    "audience": "För IT-chefer och plattformsansvariga på medelstora företag. Kan du inte delta? Anmäl dig ändå, så skickar vi inspelningen.",
+    "requirements": {
+      "title": "Det här behöver du ha på plats",
+      "items": [
+        [
+          "Servrar",
+          "Tre maskiner eller fler, så att klustret tål att en går ner."
+        ],
+        [
+          "Nätverk",
+          "Fasta adresser, egen VLAN-indelning och en brandvägg ni styr själva."
+        ],
+        [
+          "Lagring",
+          "Diskar i maskinerna eller delad lagring, beroende på vad som ska köras."
+        ],
+        [
+          "Inloggning och säkerhetskopiering",
+          "En katalogtjänst för behörigheter, och en plats för säkerhetskopiorna som inte är samma kluster."
+        ],
+        [
+          "Vem som sköter driften",
+          "Någon som äger uppgraderingar och jour, hos er eller hos oss."
+        ]
+      ],
+      "note": "Saknas något? Då kan samma lösning köras i en svensk molntjänst."
+    },
+    "ui": {
+      "pill": "Webbinarium",
+      "agendaTitle": "Det här går vi igenom",
+      "days": "dagar",
+      "hours": "timmar",
+      "minutes": "minuter",
+      "seconds": "sekunder",
+      "tz": "svensk tid",
+      "tbd": "Datum meddelas inom kort"
+    },
+    "form": {
+      "heading": "Boka din plats",
+      "note": "Kostnadsfritt, online, 45 minuter. Vi skickar länken via e-post.",
+      "noteInvited": "Kostnadsfritt, online, 45 minuter. Fyll i din e-post så är du anmäld.",
+      "email": "Jobbmejl",
+      "emailPlaceholder": "du@foretaget.se",
+      "name": "Namn",
+      "company": "Företag",
+      "role": "Roll",
+      "optional": "(valfritt)",
+      "notYou": "Inte du?",
+      "consent": "W3T får spara mitt namn och min e-postadress för att skicka länken och inspelningen. Jag kan när som helst be om att bli borttagen.",
+      "submit": "Anmäl mig",
+      "submitting": "Skickar…",
+      "doneTitle": "Du är anmäld",
+      "doneBefore": "Vi har skickat en bekräftelse med kalenderinbjudan till ",
+      "doneAfter": ". Länken till mötet kommer via e-post innan vi börjar.",
+      "errorGeneric": "Vi kunde inte anmäla dig just nu. Försök igen, eller mejla info@w3t.se.",
+      "errorNetwork": "Vi når inte servern. Kontrollera din uppkoppling och försök igen."
+    },
+    "errors": {
+      "json": "Skicka formuläret som JSON.",
+      "name": "Fyll i ditt namn.",
+      "email": "Fyll i en giltig e-postadress.",
+      "consent": "Kryssa i rutan så att vi får mejla dig länken.",
+      "tooLarge": "Formuläret var för stort för att skickas.",
+      "rateLimit": "För många anmälningar från ditt nätverk. Försök igen om några minuter.",
+      "past": "Det här webbinariet har redan ägt rum. Mejla info@w3t.se för inspelningen.",
+      "closed": "Anmälan är inte öppen än. Mejla info@w3t.se så lägger vi till dig.",
+      "failed": "Vi kunde inte anmäla dig just nu. Försök igen, eller mejla info@w3t.se.",
+      "server": "Något gick fel hos oss. Mejla info@w3t.se så lägger vi till dig."
+    },
+    "email": {
+      "subjectRegistered": "Du är anmäld: ",
+      "subjectJoin": "Din länk: ",
+      "hi": "Hej",
+      "registeredFor": "Du är anmäld till W3T:s webbinarium",
+      "joinIntro": "Här är din länk till W3T:s webbinarium",
+      "when": "När",
+      "where": "Var",
+      "join": "Länk",
+      "minutes": "minuter",
+      "online": "online, ",
+      "onlineNoLink": "online. Vi mejlar länken innan vi börjar.",
+      "inviteAttached": "Kalenderinbjudan är bifogad.",
+      "agendaTitle": "Program",
+      "cantMakeIt": "Kan du inte delta? Svara på det här mejlet så skickar vi inspelningen.",
+      "joinButton": "Anslut via Google Meet",
+      "joinEarly": "Anslut i webbläsaren några minuter innan; du behöver inte installera något.",
+      "unsubscribeNote": "Du får det här mejlet för att du anmält dig till webbinariet. Avregistrera dig: ",
+      "eventTitle": "W3T webbinarium: ",
+      "linkFollows": "Länken till mötet mejlas innan webbinariet.",
+      "locationPending": "Online. Länken mejlas innan start.",
+      "weekLead": "går av stapeln nästa vecka",
+      "dayLead": "går av stapeln i morgon",
+      "weekSubject": "Nästa vecka",
+      "daySubject": "I morgon",
+      "reminderIntro": "W3T:s webbinarium",
+      "reminderEarly": "Anslut i webbläsaren några minuter innan; du behöver inte installera något. Deltagarnas mikrofoner är avstängda, så ställ dina frågor i chatten.",
+      "reminderMore": "Kan du inte delta? Svara på det här mejlet så skickar vi inspelningen. Mer finns på "
+    },
+    "mailingList": "bare-metal-k8s-2027-01@mg.w3t.se",
+    "hubspot": {
+      "statusProperty": "webinar_21jan_status",
+      "sourceProperty": "webinar_21jan_source"
+    }
+  },
+  {
+    "id": "bare-metal-k8s-2027-01-en",
+    "path": "/webinar/en",
+    "lang": "en",
+    "locale": "en-GB",
+    "langName": "English",
+    "altPath": "/webinar",
+    "altLangName": "Svenska",
+    "title": "Kubernetes in a Swedish cloud or on your own servers",
+    "shortTitle": "Kubernetes on your own servers",
+    "start": "2027-01-28T16:30:00+01:00",
+    "durationMinutes": 45,
+    "summary": "In 45 minutes we show you how to go from empty servers to a cluster in production, and how to get there from VMware.",
+    "agenda": [
+      [
+        "8 min",
+        "When running it yourself pays off, and when it does not"
+      ],
+      [
+        "15 min",
+        "Live: from empty servers to a working cluster"
+      ],
+      [
+        "10 min",
+        "Operations: access, network rules, deployment and upgrades"
+      ],
+      [
+        "7 min",
+        "From VMware: what you move and what you leave alone"
+      ],
+      [
+        "5 min",
+        "Questions"
+      ]
+    ],
+    "audience": "For IT and platform managers at mid-sized companies. Can't make it? Register anyway and we'll send you the recording.",
+    "requirements": {
+      "title": "What you need in place",
+      "items": [
+        [
+          "Servers",
+          "Three machines or more, so the cluster survives losing one."
+        ],
+        [
+          "Network",
+          "Fixed addresses, your own VLANs and a firewall you control."
+        ],
+        [
+          "Storage",
+          "Disks in the machines or shared storage, depending on what you run."
+        ],
+        [
+          "Login and backup",
+          "A directory service for access, and somewhere for the backups that is not the same cluster."
+        ],
+        [
+          "Who runs it",
+          "Someone who owns upgrades and on-call, with you or with us."
+        ]
+      ],
+      "note": "Missing something? Then the same setup can run in a Swedish cloud."
+    },
+    "ui": {
+      "pill": "Webinar",
+      "agendaTitle": "What we'll cover",
+      "days": "days",
+      "hours": "hours",
+      "minutes": "minutes",
+      "seconds": "seconds",
+      "tz": "Stockholm time",
+      "tbd": "Date announced soon"
+    },
+    "form": {
+      "heading": "Save your seat",
+      "note": "Free, online, 45 minutes. We send the join link by email.",
+      "noteInvited": "Free, online, 45 minutes. Add your email and you're in.",
+      "email": "Work email",
+      "emailPlaceholder": "you@company.se",
+      "name": "Name",
+      "company": "Company",
+      "role": "Role",
+      "optional": "(optional)",
+      "notYou": "Not you?",
+      "consent": "W3T may store my name and email to send me the join link and the recording. I can ask to be removed at any time.",
+      "submit": "Register",
+      "submitting": "Registering…",
+      "doneTitle": "You're registered",
+      "doneBefore": "We've sent a confirmation with a calendar invite to ",
+      "doneAfter": ". The join link follows by email before we start.",
+      "errorGeneric": "We could not register you just now. Try again, or email info@w3t.se.",
+      "errorNetwork": "Could not reach the server. Check your connection and try again."
+    },
+    "errors": {
+      "json": "Send the form as JSON.",
+      "name": "Enter your name.",
+      "email": "Enter a valid email address.",
+      "consent": "Tick the box so we can email you the link.",
+      "tooLarge": "The form was too large to send.",
+      "rateLimit": "Too many signups from your network. Try again in a few minutes.",
+      "past": "This webinar has already taken place. Email info@w3t.se for the recording.",
+      "closed": "Signups are not open yet. Email info@w3t.se and we will add you.",
+      "failed": "We could not register you just now. Try again, or email info@w3t.se.",
+      "server": "Something failed on our side. Email info@w3t.se and we will add you."
+    },
+    "email": {
+      "subjectRegistered": "You're registered: ",
+      "subjectJoin": "Your join link: ",
+      "hi": "Hi",
+      "registeredFor": "You're registered for the W3T webinar",
+      "joinIntro": "Here is your link for the W3T webinar",
+      "when": "When",
+      "where": "Where",
+      "join": "Join",
+      "minutes": "minutes",
+      "online": "online, ",
+      "onlineNoLink": "online. We'll email you the join link before we start.",
+      "inviteAttached": "The calendar invite is attached.",
+      "agendaTitle": "Agenda",
+      "cantMakeIt": "If you can't make it, reply to this email and we'll send you the recording.",
+      "joinButton": "Join with Google Meet",
+      "joinEarly": "Join from your browser a few minutes early; you don't need to install anything.",
+      "unsubscribeNote": "You get this because you registered for the webinar. Unsubscribe: ",
+      "eventTitle": "W3T webinar: ",
+      "linkFollows": "The join link follows by email before the webinar.",
+      "locationPending": "Online. The join link follows by email.",
+      "weekLead": "is next week",
+      "dayLead": "is tomorrow",
+      "weekSubject": "Next week",
+      "daySubject": "Tomorrow",
+      "reminderIntro": "The W3T webinar",
+      "reminderEarly": "Join from your browser a few minutes early; you don't need to install anything. Microphones are off for attendees, so ask your questions in the chat.",
+      "reminderMore": "Can't make it? Reply to this email and we'll send you the recording. More at "
+    },
+    "mailingList": "bare-metal-k8s-2027-01-en@mg.w3t.se",
+    "hubspot": {
+      "statusProperty": "webinar_28jan_status",
+      "sourceProperty": "webinar_28jan_source"
+    }
   }
-}
+]

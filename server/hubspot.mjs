@@ -37,7 +37,9 @@ export function hubspotSubmission(signup, { siteUrl, hutk = '', ipAddress = '', 
     [sourceProperty, signup.src],
   ].filter(([name, value]) => name && value).map(([name, value]) => ({ objectTypeId: '0-1', name, value }));
 
-  const pageUri = `${siteUrl}/webinar${signup.src ? `?src=${encodeURIComponent(signup.src)}` : ''}`;
+  // The page they actually signed up on: the two webinars have their own.
+  const path = webinar.path || '/webinar';
+  const pageUri = `${siteUrl}${path}${signup.src ? `?src=${encodeURIComponent(signup.src)}` : ''}`;
   const context = { pageUri, pageName: 'Webinar signup' };
   if (HUTK.test(hutk)) context.hutk = hutk;
   if (ipAddress) context.ipAddress = ipAddress;

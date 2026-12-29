@@ -1,14 +1,37 @@
 (ns webinar
-  "The webinar: its countdown (shared with the home page) and the /webinar
-   page with the signup form. Details come from webinar.json, which the
-   server reads too, so the date lives in one place."
+  "The webinars: their countdown (shared with the home page) and the pages
+   with the signup form. Every string comes from webinar.json, which holds
+   one entry per language and which the server reads too, so a date or a
+   label lives in one place.
+
+   The Swedish webinar is /webinar and the English one /webinar/en. They
+   are separate events on separate dates, each with its own mailing list
+   and HubSpot properties, and each page links to the other."
   (:require ["solid-js" :refer [createSignal onMount onCleanup]]
+            ["@solidjs/router" :refer [useLocation A]]
             ["@w3t-ab/sqeave" :as sqeave]
             ["./starfield.cljs" :refer [Starfield]]
             ["./source.cljs" :as source]
             ["./prefill.cljs" :as prefill]
-            ["../../webinar.json$default" :as webinar])
+            ["../../webinar.json$default" :as webinars])
   (:require-macros [sqeave :refer [defc]]))
+
+(def ^:private default-webinar (first webinars))
+
+(defn- by-path
+  "The webinar a path belongs to; the Swedish one if the path is unknown."
+  [path]
+  (or (first (filter (fn [w] (= (:path w) path)) webinars)) default-webinar))
+
+(defn- at
+  "The webinar at a store index. The index arrives as a value or as a
+   signal depending on how the entity was created, so handle both."
+  [idx]
+  (let [i (if (fn? idx) (idx) idx)]
+    (or (nth webinars i) default-webinar)))
+
+;; The home page advertises the Swedish webinar.
+(def short-title (:shortTitle default-webinar))
 
 (defn- pad [n] (.padStart (str n) 2 "0"))
 
@@ -21,32 +44,35 @@
      (pad (js/Math.floor (/ (mod s 3600) 60)))
      (pad (mod s 60))]))
 
-(defn format-start [start]
-  (str (.toLocaleString (js/Date. start) "en-GB"
+(defn format-start
+  "The start, written for the webinar's own language."
+  [start w]
+  (str (.toLocaleString (js/Date. start) (:locale w)
                         {:weekday "long" :day "numeric" :month "long" :year "numeric"
                          :hour "2-digit" :minute "2-digit" :timeZone "Europe/Stockholm"})
-       ", Stockholm time"))
+       ", " (:tz (:ui w))))
 
-(def short-title (:shortTitle webinar))
-
-;; The webinar lives in the Sqeave store under [:webinar/id 0]. Every
-;; Countdown reads the same entity, so the home page and /webinar agree.
+;; Each webinar is its own entity: [:webinar/id 0] is the Swedish one,
+;; [:webinar/id 1] the English. The home page reads entity 0, so it and
+;; /webinar always agree.
 (defc Countdown [this {:webinar/keys [id start] :or {id 0 start nil}}]
-  (let [[now set-now] (createSignal (js/Date.now))]
+  (let [[now set-now] (createSignal (js/Date.now))
+        w (at id)
+        u (:ui w)]
     (onMount
      (fn []
        (when-not (start)
-         (sqeave/set! this :webinar/start (:start webinar)))
+         (sqeave/set! this :webinar/start (:start w)))
        (let [iv (js/setInterval #(set-now (js/Date.now)) 1000)]
          (onCleanup #(js/clearInterval iv)))))
     #jsx [:<>
-          [:div {:class "countdown" :aria-label "Time until the webinar"}
-           [:div {} [:b {} (nth (remaining (start) (now)) 0)] [:small {} "days"]]
-           [:div {} [:b {} (nth (remaining (start) (now)) 1)] [:small {} "hours"]]
-           [:div {} [:b {} (nth (remaining (start) (now)) 2)] [:small {} "minutes"]]
-           [:div {} [:b {} (nth (remaining (start) (now)) 3)] [:small {} "seconds"]]]
+          [:div {:class "countdown" :aria-label (:tbd u)}
+           [:div {} [:b {} (nth (remaining (start) (now)) 0)] [:small {} (:days u)]]
+           [:div {} [:b {} (nth (remaining (start) (now)) 1)] [:small {} (:hours u)]]
+           [:div {} [:b {} (nth (remaining (start) (now)) 2)] [:small {} (:minutes u)]]
+           [:div {} [:b {} (nth (remaining (start) (now)) 3)] [:small {} (:seconds u)]]]
           [:p {:class "countdown-note"}
-           (if (start) (format-start (start)) "Date announced soon")]]))
+           (if (start) (format-start (start) w) (:tbd u))]]))
 
 ;; --- Signup form -------------------------------------------------------------
 
@@ -59,8 +85,10 @@
             (.split js/document.cookie ";"))
       ""))
 
-(defn- post-signup [body]
-  (-> (js/fetch "/api/webinar/signup"
+(defn- post-signup [body f lang]
+  ;; The language rides in the URL so that an error raised before the
+  ;; body is read still comes back in the right one.
+  (-> (js/fetch (str "/api/webinar/signup?lang=" lang)
                 {:method "POST"
                  :headers {"Content-Type" "application/json"}
                  :body (js/JSON.stringify body)})
@@ -70,13 +98,17 @@
                    (.then (fn [data]
                             (if (.-ok res)
                               {:ok true}
-                              {:ok false
-                               :error (or (:error data)
-                                          "We could not register you just now. Try again, or email info@w3t.se.")}))))))
-      (.catch (fn [_] {:ok false :error "Could not reach the server. Check your connection and try again."}))))
+                              {:ok false :error (or (:error data) (:errorGeneric (f)))}))))))
+      (.catch (fn [_] {:ok false :error (:errorNetwork (f))}))))
 
 (defn SignupForm []
-  (let [known (prefill/current)
+  ;; The form belongs to whichever webinar page it is on, so it reads the
+  ;; route rather than taking the webinar as a prop: the first argument a
+  ;; Solid component gets is props, not what we pass in that position.
+  (let [loc (useLocation)
+        w (fn [] (by-path (.-pathname loc)))
+        f (fn [] (:form (w)))
+        known (prefill/current)
         invited (prefill/named?)
         [name set-name] (createSignal (:name known))
         [email set-email] (createSignal (:email known))
@@ -94,8 +126,8 @@
                  (set-status "sending")
                  (set-error "")
                  (-> (post-signup {:name (name) :email (email) :company (company) :role (role)
-                                   :consent (consent) :website (website)
-                                   :src (source/current) :hutk (hubspot-utk)})
+                                   :consent (consent) :website (website) :webinar (:id (w))
+                                   :src (source/current) :hutk (hubspot-utk)} (f) (:lang (w)))
                      (.then (fn [r]
                               (if (:ok r)
                                 (set-status "done")
@@ -103,37 +135,33 @@
     #jsx [:div {:class "signup"}
           (if (= (status) "done")
             #jsx [:div {:class "signup-done" :role "status"}
-                  [:h3 {} "You're registered"]
-                  [:p {} "We've sent a confirmation with a calendar invite to "
-                   [:b {} (email)] ". The join link follows by email before we start."]]
+                  [:h3 {} (:doneTitle (f))]
+                  [:p {} (:doneBefore (f)) [:b {} (email)] (:doneAfter (f))]]
             #jsx [:form {:onSubmit submit :novalidate true}
-                  [:h3 {} (if invited (str "Save your seat, " (prefill/first-name)) "Save your seat")]
-                  [:p {:class "form-note"}
-                   (if invited
-                     "Free, online, 45 minutes. Add your email and you're in."
-                     "Free, online, 45 minutes. We send the join link by email.")]
-                  [:label {:for "su-email"} "Work email"]
+                  [:h3 {} (if invited (str (:heading (f)) ", " (prefill/first-name)) (:heading (f)))]
+                  [:p {:class "form-note"} (if invited (:noteInvited (f)) (:note (f)))]
+                  [:label {:for "su-email"} (:email (f))]
                   [:input {:id "su-email" :name "email" :type "email" :autocomplete "email" :required true
-                           :autofocus invited :placeholder "you@company.se"
+                           :autofocus invited :placeholder (:emailPlaceholder (f))
                            :value (email) :onInput #(set-email (.. % -target -value))}]
                   (if (editing)
                     #jsx [:<>
-                          [:label {:for "su-name"} "Name"]
+                          [:label {:for "su-name"} (:name (f))]
                           [:input {:id "su-name" :name "name" :autocomplete "name" :required true
                                    :value (name) :onInput #(set-name (.. % -target -value))}]
                           [:div {:class "row2"}
                            [:div {}
-                            [:label {:for "su-company"} "Company " [:span {:class "opt"} "(optional)"]]
+                            [:label {:for "su-company"} (:company (f)) " " [:span {:class "opt"} (:optional (f))]]
                             [:input {:id "su-company" :name "company" :autocomplete "organization"
                                      :value (company) :onInput #(set-company (.. % -target -value))}]]
                            [:div {}
-                            [:label {:for "su-role"} "Role " [:span {:class "opt"} "(optional)"]]
+                            [:label {:for "su-role"} (:role (f)) " " [:span {:class "opt"} (:optional (f))]]
                             [:input {:id "su-role" :name "role" :autocomplete "organization-title"
                                      :value (role) :onInput #(set-role (.. % -target -value))}]]]]
                     #jsx [:p {:class "signup-who"}
                           [:span {} (name) (when (not= "" (company)) (str " · " (company)))]
                           [:button {:type "button" :class "linkish" :onClick #(set-editing true)}
-                           "Not you?"]])
+                           (:notYou (f))]])
                   [:div {:class "hp" :aria-hidden "true"}
                    [:label {:for "su-website"} "Website"]
                    [:input {:id "su-website" :name "website" :tabindex "-1" :autocomplete "off"
@@ -141,28 +169,36 @@
                   [:label {:class "check" :for "su-consent"}
                    [:input {:id "su-consent" :type "checkbox" :checked (consent)
                             :onChange (fn [e] (set-consent (.. e -target -checked)) (set-error ""))}]
-                   [:span {} "W3T may store my name and email to send me the join link and the recording. I can ask to be removed at any time."]]
+                   [:span {} (:consent (f))]]
                   (when (not= "" (error))
                     #jsx [:p {:class "form-error" :role "alert"} (error)])
                   [:button {:class "btn btn-signal" :type "submit" :disabled (= (status) "sending")}
-                   (if (= (status) "sending") "Registering…" "Register")]])]))
+                   (if (= (status) "sending") (:submitting (f)) (:submit (f)))]])]))
 
 ;; --- The page ------------------------------------------------------------------
 
 (defn WebinarPage []
-  #jsx [:<>
-        [:section {:class "hero page-hero webinar-hero"}
-         [Starfield]
-         [:div {:class "wrap webinar-top"}
-          [:div {:class "webinar-intro"}
-           [:span {:class "pill"} "Webinar"]
-           [:h1 {:class "page-title"} (:title webinar)]
-           [:p {:class "lead"} (:summary webinar)]]
-          [:div {:class "webinar-form"} [SignupForm]]
-          [:div {:class "webinar-when"} [Countdown {:ident [:webinar/id 0]}]]
-          [:div {:class "webinar-agenda"}
-           [:h2 {} "What we'll cover"]
-           [:ul {:class "agenda"}
-            (mapv (fn [[t d]] #jsx [:li {} [:b {} t] [:span {} d]]) (:agenda webinar))]
-           [:p {:class "form-note"}
-            "For IT and platform teams weighing what comes after VMware. Can't make it? Register anyway and we'll send you the recording."]]]]])
+  (let [loc (useLocation)
+        w (fn [] (by-path (.-pathname loc)))
+        idx (fn [] (if (= "en" (:lang (w))) 1 0))]
+    #jsx [:section {:class "hero page-hero webinar-hero"}
+          [Starfield]
+          [:div {:class "wrap webinar-top"}
+           [:div {:class "webinar-intro"}
+            [:span {:class "pill"} (:pill (:ui (w)))]
+            [:h1 {:class "page-title"} (:title (w))]
+            [:p {:class "lead"} (:summary (w))]
+            [:p {:class "webinar-lang"}
+             [A {:href (:altPath (w))} (:altLangName (w))]]]
+           [:div {:class "webinar-form"} [SignupForm]]
+           [:div {:class "webinar-when"} [Countdown {:ident [:webinar/id (idx)]}]]
+           [:div {:class "webinar-agenda"}
+            [:h2 {} (:agendaTitle (:ui (w)))]
+            [:ul {:class "agenda"}
+             (mapv (fn [[t d]] #jsx [:li {} [:b {} t] [:span {} d]]) (:agenda (w)))]
+            [:p {:class "form-note"} (:audience (w))]
+            [:h2 {:class "webinar-needs-title"} (:title (:requirements (w)))]
+            [:ul {:class "agenda needs"}
+             (mapv (fn [[t d]] #jsx [:li {} [:b {} t] [:span {} d]])
+                   (:items (:requirements (w))))]
+            [:p {:class "form-note needs-note"} (:note (:requirements (w)))]]]]))
