@@ -5,8 +5,12 @@ import { createEvent } from 'ics';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** The consent checkbox's text, as the form shows it (webinar.cljs). */
-export const CONSENT_TEXT = 'W3T may store my name and email to send me the join link and the recording. I can ask to be removed at any time.';
+/** The consent checkbox's text, as the form shows it. One source of
+ *  truth: the page renders webinar.form.consent and this reads the same
+ *  field, so what we store as consent is what the person read. */
+export function consentText(webinar) {
+  return webinar.form.consent;
+}
 
 function text(v, max) {
   return typeof v === 'string' ? v.trim().slice(0, max) : '';
@@ -18,9 +22,10 @@ function text(v, max) {
  * A filled honeypot (`website`) returns { ok: true, bot: true } so bots
  * see success and nothing is stored or sent.
  */
-export function validateSignup(body) {
+export function validateSignup(body, webinar) {
+  const e = webinar.errors;
   if (!body || typeof body !== 'object') {
-    return { ok: false, status: 400, error: 'Send the form as JSON.' };
+    return { ok: false, status: 400, error: e.json };
   }
   if (text(body.website, 200)) return { ok: true, bot: true };
 
@@ -33,10 +38,10 @@ export function validateSignup(body) {
   const rawSrc = typeof body.src === 'string' ? body.src.trim().toLowerCase() : '';
   const src = /^[a-z0-9][a-z0-9-]{0,39}$/.test(rawSrc) ? rawSrc : '';
 
-  if (!name) return { ok: false, status: 400, error: 'Enter your name.' };
-  if (!EMAIL.test(email)) return { ok: false, status: 400, error: 'Enter a valid email address.' };
+  if (!name) return { ok: false, status: 400, error: e.name };
+  if (!EMAIL.test(email)) return { ok: false, status: 400, error: e.email };
   if (body.consent !== true) {
-    return { ok: false, status: 400, error: 'Tick the box so we can email you the link.' };
+    return { ok: false, status: 400, error: e.consent };
   }
   return { ok: true, signup: { name, email, company, role, src } };
 }
@@ -66,12 +71,12 @@ export function webinarInvite(webinar, siteUrl) {
   const join = joinUrl(webinar);
   const { error, value } = createEvent({
     uid: `${webinar.id}@w3t.se`,
-    title: `W3T webinar: ${webinar.title}`,
+    title: `${webinar.email.eventTitle}${webinar.title}`,
     description: join
-      ? `${webinar.summary}\n\nJoin: ${join}\n${siteUrl}/webinar`
-      : `${webinar.summary}\n\nThe join link follows by email before the webinar.\n${siteUrl}/webinar`,
-    location: join || 'Online. The join link follows by email.',
-    url: join || `${siteUrl}/webinar`,
+      ? `${webinar.summary}\n\n${webinar.email.join}: ${join}\n${siteUrl}${webinar.path}`
+      : `${webinar.summary}\n\n${webinar.email.linkFollows}\n${siteUrl}${webinar.path}`,
+    location: join || webinar.email.locationPending,
+    url: join || `${siteUrl}${webinar.path}`,
     start: utcParts(new Date(webinar.start)),
     startInputType: 'utc',
     startOutputType: 'utc',
@@ -129,10 +134,10 @@ const UNSUBSCRIBE = 'You get this because you registered for the webinar. <a hre
 /** "Thursday, 21 January 2027, 16:30" in Stockholm time. */
 export function formatStart(webinar) {
   const d = new Date(webinar.start);
-  const day = d.toLocaleDateString('en-GB', {
+  const day = d.toLocaleDateString(webinar.locale || 'en-GB', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Stockholm',
   });
-  const time = d.toLocaleTimeString('en-GB', {
+  const time = d.toLocaleTimeString(webinar.locale || 'en-GB', {
     hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm',
   });
   return `${day}, ${time}`;
@@ -145,69 +150,67 @@ function escapeHtml(s) {
 /** The confirmation email: subject, text and html. */
 export function confirmationEmail(webinar, signup, siteUrl) {
   const when = formatStart(webinar);
+  const m = webinar.email;
   const first = signup.name.split(/\s+/)[0];
   const agenda = webinar.agenda.map(([t, d]) => `  ${t}  ${d}`).join('\n');
   const join = joinUrl(webinar);
-  const where = join ? `online, ${join}` : "online. We'll email you the join link before we start.";
-  const subject = `You're registered: ${webinar.title}`;
-  const textBody = `Hi ${first},
+  const where = join ? `${m.online}${join}` : m.onlineNoLink;
+  const subject = `${m.subjectRegistered}${webinar.title}`;
+  const textBody = `${m.hi} ${first},
 
-You're registered for the W3T webinar "${webinar.title}".
+${m.registeredFor} "${webinar.title}".
 
-When: ${when} (Stockholm time), ${webinar.durationMinutes} minutes
-Where: ${where}
+${m.when}: ${when} (${webinar.ui.tz}), ${webinar.durationMinutes} ${m.minutes}
+${m.where}: ${where}
 
-The calendar invite is attached.
+${m.inviteAttached}
 
-Agenda
+${m.agendaTitle}
 ${agenda}
 
-If you can't make it, reply to this email and we'll send you the recording.
+${m.cantMakeIt}
 
 W3T
 ${siteUrl}
 `;
-  const html = emailLayout(`<p style="${P}">Hi ${escapeHtml(first)},</p>
-<p style="${P}">You're registered for the W3T webinar <strong>${escapeHtml(webinar.title)}</strong>.</p>
-<p style="${P}"><strong>When:</strong> ${escapeHtml(when)} (Stockholm time), ${webinar.durationMinutes} minutes<br>
-<strong>Where:</strong> ${join ? `online, <a href="${escapeHtml(join)}" style="color:#2f6bff">${escapeHtml(join)}</a>` : "online. We'll email you the join link before we start."}</p>
-${join ? button(escapeHtml(join), 'Join with Google Meet') : ''}<p style="${P}">The calendar invite is attached.</p>
-<p style="margin:0 0 6px"><strong>Agenda</strong></p>
+  const html = emailLayout(`<p style="${P}">${escapeHtml(m.hi)} ${escapeHtml(first)},</p>
+<p style="${P}">${escapeHtml(m.registeredFor)} <strong>${escapeHtml(webinar.title)}</strong>.</p>
+<p style="${P}"><strong>${escapeHtml(m.when)}:</strong> ${escapeHtml(when)} (${escapeHtml(webinar.ui.tz)}), ${webinar.durationMinutes} ${escapeHtml(m.minutes)}<br>
+<strong>${escapeHtml(m.where)}:</strong> ${join ? `${escapeHtml(m.online)}<a href="${escapeHtml(join)}" style="color:#2f6bff">${escapeHtml(join)}</a>` : escapeHtml(m.onlineNoLink)}</p>
+${join ? button(escapeHtml(join), escapeHtml(m.joinButton)) : ''}<p style="${P}">${escapeHtml(m.inviteAttached)}</p>
+<p style="margin:0 0 6px"><strong>${escapeHtml(m.agendaTitle)}</strong></p>
 <ul style="margin:0 0 14px;padding-left:20px">${webinar.agenda.map(([t, d]) => `<li>${escapeHtml(t)}: ${escapeHtml(d)}</li>`).join('')}</ul>
-<p style="margin:0">If you can't make it, reply to this email and we'll send you the recording.</p>`);
+<p style="margin:0">${escapeHtml(m.cantMakeIt)}</p>`);
   return { subject, text: textBody, html };
 }
 
-/**
- * The email with the join link, sent to the whole mailing list by
- * send-join-link.mjs. Mailgun fills in the %...% variables per member.
- */
 export function joinLinkEmail(webinar, siteUrl) {
   const join = joinUrl(webinar);
   if (!join) throw new Error('no join link: set app.webinarJoinUrl in the chart (WEBINAR_JOIN_URL)');
   const when = formatStart(webinar);
-  const subject = `Your join link: ${webinar.title}, ${when}`;
-  const textBody = `Hi,
+  const m = webinar.email;
+  const subject = `${m.subjectJoin}${webinar.title}, ${when}`;
+  const textBody = `${m.hi},
 
-Here is your link for the W3T webinar "${webinar.title}".
+${m.joinIntro} "${webinar.title}".
 
-When: ${when} (Stockholm time), ${webinar.durationMinutes} minutes
-Join: ${join}
+${m.when}: ${when} (${webinar.ui.tz}), ${webinar.durationMinutes} ${m.minutes}
+${m.join}: ${join}
 
-Join from your browser a few minutes early; you don't need to install anything.
-If you can't make it, reply to this email and we'll send you the recording.
+${m.joinEarly}
+${m.cantMakeIt}
 
 W3T
 ${siteUrl}
 
-You get this because you registered for the webinar. Unsubscribe: %mailing_list_unsubscribe_url%
+${m.unsubscribeNote}%mailing_list_unsubscribe_url%
 `;
-  const html = emailLayout(`<p style="${P}">Hi,</p>
-<p style="${P}">Here is your link for the W3T webinar <strong>${escapeHtml(webinar.title)}</strong>.</p>
-<p style="${P}"><strong>When:</strong> ${escapeHtml(when)} (Stockholm time), ${webinar.durationMinutes} minutes<br>
-<strong>Join:</strong> <a href="${escapeHtml(join)}" style="color:#2f6bff">${escapeHtml(join)}</a></p>
-${button(escapeHtml(join), 'Join with Google Meet')}<p style="${P}">Join from your browser a few minutes early; you don't need to install anything.</p>
-<p style="margin:0">If you can't make it, reply to this email and we'll send you the recording.</p>`, { footer: UNSUBSCRIBE });
+  const html = emailLayout(`<p style="${P}">${escapeHtml(m.hi)},</p>
+<p style="${P}">${escapeHtml(m.joinIntro)} <strong>${escapeHtml(webinar.title)}</strong>.</p>
+<p style="${P}"><strong>${escapeHtml(m.when)}:</strong> ${escapeHtml(when)} (${escapeHtml(webinar.ui.tz)}), ${webinar.durationMinutes} ${escapeHtml(m.minutes)}<br>
+<strong>${escapeHtml(m.join)}:</strong> <a href="${escapeHtml(join)}" style="color:#2f6bff">${escapeHtml(join)}</a></p>
+${button(escapeHtml(join), escapeHtml(m.joinButton))}<p style="${P}">${escapeHtml(m.joinEarly)}</p>
+<p style="margin:0">${escapeHtml(m.cantMakeIt)}</p>`, { footer: UNSUBSCRIBE });
   return { subject, text: textBody, html };
 }
 
@@ -246,29 +249,37 @@ export function rateLimiter({ max, windowMs, now = () => Date.now() }) {
 // --- Reminders -----------------------------------------------------------
 
 /** The stored Mailgun template both reminders use. */
-export const REMINDER_TEMPLATE = 'webinar-reminder';
+/** One stored Mailgun template per language. send-reminder.mjs creates
+ *  or updates the one it needs before sending, so a new language needs
+ *  no manual work in Mailgun. English keeps the original name. */
+export function reminderTemplate(webinar) {
+  return webinar.lang === 'en' ? 'webinar-reminder' : `webinar-reminder-${webinar.lang}`;
+}
 
 /**
- * The template's HTML (Handlebars). Variables: lead ("is next week" /
- * "is tomorrow"), title, when, duration, join_url, page_url, agenda (a
- * list of {time, topic}). Mailgun fills %mailing_list_unsubscribe_url%
- * per member, which works only when sent to the list.
+ * The template's HTML (Handlebars), in the webinar's language.
+ * Variables: lead ("is next week" / "is tomorrow"), title, when,
+ * duration, join_url, page_url, agenda (a list of {time, topic}).
+ * Mailgun fills %mailing_list_unsubscribe_url% per member, which works
+ * only when sent to the list.
  */
-export const REMINDER_TEMPLATE_HTML = emailLayout(`<p style="${P}">Hi,</p>
-<p style="${P}">The W3T webinar <strong>{{title}}</strong> {{lead}}.</p>
-<p style="${P}"><strong>When:</strong> {{when}} (Stockholm time), {{duration}} minutes<br>
-<strong>Join:</strong> <a href="{{join_url}}" style="color:#2f6bff">{{join_url}}</a></p>
-${button('{{join_url}}', 'Join with Google Meet')}<p style="margin:0 0 6px"><strong>Agenda</strong></p>
+export function reminderTemplateHtml(webinar) {
+  const m = webinar.email;
+  return emailLayout(`<p style="${P}">${escapeHtml(m.hi)},</p>
+<p style="${P}">${escapeHtml(m.reminderIntro)} <strong>{{title}}</strong> {{lead}}.</p>
+<p style="${P}"><strong>${escapeHtml(m.when)}:</strong> {{when}} (${escapeHtml(webinar.ui.tz)}), {{duration}} ${escapeHtml(m.minutes)}<br>
+<strong>${escapeHtml(m.join)}:</strong> <a href="{{join_url}}" style="color:#2f6bff">{{join_url}}</a></p>
+${button('{{join_url}}', escapeHtml(m.joinButton))}<p style="margin:0 0 6px"><strong>${escapeHtml(m.agendaTitle)}</strong></p>
 <ul style="margin:0 0 14px;padding-left:20px">{{#each agenda}}<li>{{this.time}}: {{this.topic}}</li>{{/each}}</ul>
-<p style="${P}">Join from your browser a few minutes early; you don't need to install anything. Microphones are off for attendees, so ask your questions in the chat.</p>
-<p style="margin:0">Can't make it? Reply to this email and we'll send you the recording. More at <a href="{{page_url}}" style="color:#2f6bff">{{page_url}}</a>.</p>`, { footer: UNSUBSCRIBE });
+<p style="${P}">${escapeHtml(m.reminderEarly)}</p>
+<p style="margin:0">${escapeHtml(m.reminderMore)}<a href="{{page_url}}" style="color:#2f6bff">{{page_url}}</a>.</p>`, { footer: UNSUBSCRIBE });
+}
 
 const REMINDERS = {
-  week: { lead: 'is next week', subject: 'Next week', before: 7 * 24, window: [6 * 24, 8 * 24] },
-  day: { lead: 'is tomorrow', subject: 'Tomorrow', before: 24, window: [12, 36] },
+  week: { lead: 'weekLead', subject: 'weekSubject', before: 7 * 24, window: [6 * 24, 8 * 24] },
+  day: { lead: 'dayLead', subject: 'daySubject', before: 24, window: [12, 36] },
 };
 
-/** Subject and template variables for reminder `kind` ("week" or "day"). */
 export function reminderMessage(webinar, kind, siteUrl) {
   const r = REMINDERS[kind];
   if (!r) throw new Error(`unknown reminder "${kind}": use week or day`);
@@ -276,24 +287,19 @@ export function reminderMessage(webinar, kind, siteUrl) {
   if (!join) throw new Error('no join link: set app.webinarJoinUrl in the chart (WEBINAR_JOIN_URL)');
   const when = formatStart(webinar);
   return {
-    subject: `${r.subject}: ${webinar.title}, ${when}`,
+    subject: `${webinar.email[r.subject]}: ${webinar.title}, ${when}`,
     variables: {
-      lead: r.lead,
+      lead: webinar.email[r.lead],
       title: webinar.title,
       when,
       duration: webinar.durationMinutes,
       join_url: join,
-      page_url: `${siteUrl}/webinar`,
+      page_url: `${siteUrl}${webinar.path}`,
       agenda: webinar.agenda.map(([time, topic]) => ({ time, topic })),
     },
   };
 }
 
-/**
- * Whether reminder `kind` is due at `now`: within its window before the
- * start (week: 6 to 8 days, day: 12 to 36 hours). A scheduled run outside
- * it (a CronJob firing again next year) sends nothing.
- */
 export function reminderDue(webinar, kind, now = Date.now()) {
   const r = REMINDERS[kind];
   if (!r) throw new Error(`unknown reminder "${kind}": use week or day`);

@@ -21,6 +21,20 @@ function fail(msg) {
   console.error(`send-join-link: ${msg}`);
   process.exit(1);
 }
+/** Which webinar to act on: --lang sv (the default) or --lang en. The
+ *  file holds one entry per language, each its own event. */
+function selectWebinar(file, argv) {
+  const all = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const i = argv.indexOf('--lang');
+  const lang = i >= 0 ? argv[i + 1] : null;
+  if (lang && !all.some((w) => w.lang === lang)) {
+    fail(`unknown --lang "${lang}"; the file has: ${all.map((w) => w.lang).join(', ')}`);
+  }
+  const chosen = lang ? all.find((w) => w.lang === lang) : all[0];
+  console.log(`webinar: ${chosen.title} (${chosen.lang}), ${chosen.start}`);
+  return { ...chosen, joinUrl: process.env.WEBINAR_JOIN_URL || '' };
+}
+
 
 const args = process.argv.slice(2);
 const testIdx = args.indexOf('--test');
@@ -29,10 +43,7 @@ const yes = args.includes('--yes');
 if (testIdx >= 0 && !test) fail('--test needs an address');
 if (!test && !yes) fail('nothing sent: add --test ADDRESS for a preview, or --yes to send to the list');
 
-const webinar = {
-  ...JSON.parse(fs.readFileSync(WEBINAR_FILE, 'utf8')),
-  joinUrl: process.env.WEBINAR_JOIN_URL || '',
-};
+const webinar = selectWebinar(WEBINAR_FILE, args);
 if (!joinUrl(webinar)) fail('no join link: set app.webinarJoinUrl in the chart (WEBINAR_JOIN_URL)');
 
 const mailer = createMailer();

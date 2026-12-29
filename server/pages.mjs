@@ -2,7 +2,7 @@
 // sitemap. The site renders in the browser, so the server fills in the
 // head of index.html for each route; everything else stays client-side.
 
-export function pages(webinar, posts = [], guides = []) {
+export function pages(webinars, posts = [], guides = []) {
   const blog = Object.fromEntries(posts.map((post) => [`/blog/${post.slug}`, {
     title: `${post.title} | W3T blog`,
     description: post.summary,
@@ -18,10 +18,12 @@ export function pages(webinar, posts = [], guides = []) {
       title: 'W3T | Your Kubernetes, DevOps and operations partner',
       description: 'W3T is your Kubernetes, DevOps and operations partner in Sweden: bare metal Kubernetes, VMware exits and platform engineering.',
     },
-    '/webinar': {
-      title: `${webinar.title} | W3T webinar`,
-      description: webinar.summary,
-    },
+    // One page per language, each its own event on its own date.
+    ...Object.fromEntries(webinars.map((w) => [w.path, {
+      title: `${w.title} | W3T`,
+      description: w.summary,
+      webinar: w,
+    }])),
     '/book': {
       title: 'Book a call | W3T',
       description: 'Book a 30-minute call with W3T about Kubernetes, VMware exits or platform engineering.',
@@ -70,12 +72,13 @@ export function webinarEvent(webinar, siteUrl) {
     endDate: end.toISOString(),
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
-    location: { '@type': 'VirtualLocation', url: `${siteUrl}/webinar` },
+    inLanguage: webinar.lang,
+    location: { '@type': 'VirtualLocation', url: `${siteUrl}${webinar.path}` },
     organizer: { '@type': 'Organization', name: 'W3T', url: `${siteUrl}/` },
     isAccessibleForFree: true,
     offers: {
       '@type': 'Offer', price: 0, priceCurrency: 'SEK', availability: 'https://schema.org/InStock',
-      url: `${siteUrl}/webinar`, validFrom: '2026-10-01T00:00:00+02:00',
+      url: `${siteUrl}${webinar.path}`, validFrom: '2026-10-01T00:00:00+02:00',
     },
   };
 }
@@ -108,9 +111,16 @@ export function guideArticle(guide, siteUrl) {
   };
 }
 
+/** The page's language for Open Graph. Swedish where the content is
+ *  Swedish; the rest of the site is English. */
+function ogLocale(page) {
+  const lang = page.webinar?.lang || page.guide?.lang || 'en';
+  return lang === 'sv' ? 'sv_SE' : 'en_GB';
+}
+
 // The head tags for one path. `null` page means a 404: noindex, no canonical.
-export function headFor(path, { siteUrl, webinar, posts = [], guides = [] }) {
-  const page = pages(webinar, posts, guides)[path];
+export function headFor(path, { siteUrl, webinars, posts = [], guides = [] }) {
+  const page = pages(webinars, posts, guides)[path];
   if (!page) {
     return { status: 404, head: '<title>Page not found | W3T</title>\n<meta name="robots" content="noindex">' };
   }
@@ -120,6 +130,7 @@ export function headFor(path, { siteUrl, webinar, posts = [], guides = [] }) {
     `<meta name="description" content="${escapeHtml(page.description)}">`,
     `<link rel="canonical" href="${url}">`,
     `<meta property="og:type" content="${page.post || page.guide ? 'article' : 'website'}">`,
+    `<meta property="og:locale" content="${ogLocale(page)}">`,
     `<meta property="og:site_name" content="W3T">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:title" content="${escapeHtml(page.title)}">`,
@@ -129,8 +140,16 @@ export function headFor(path, { siteUrl, webinar, posts = [], guides = [] }) {
   if (path === '/') tags.push(jsonLd(organization(siteUrl)));
   if (page.post) tags.push(jsonLd(blogPosting(page.post, siteUrl)));
   if (page.guide) tags.push(jsonLd(guideArticle(page.guide, siteUrl)));
-  if (path === '/webinar' && new Date(webinar.start).getTime() > Date.now()) {
-    tags.push(jsonLd(webinarEvent(webinar, siteUrl)));
+  if (page.webinar) {
+    // Each page points at the other language, for crawlers and for people.
+    const other = webinars.find((w) => w.path === page.webinar.altPath);
+    if (other) {
+      tags.push(`<link rel="alternate" hreflang="${other.lang}" href="${siteUrl}${other.path}">`);
+      tags.push(`<link rel="alternate" hreflang="${page.webinar.lang}" href="${url}">`);
+    }
+    if (new Date(page.webinar.start).getTime() > Date.now()) {
+      tags.push(jsonLd(webinarEvent(page.webinar, siteUrl)));
+    }
   }
   return { status: 200, head: tags.join('\n') };
 }
@@ -147,8 +166,8 @@ export function robotsTxt(siteUrl) {
   return `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
 }
 
-export function sitemapXml(siteUrl, webinar, posts = [], guides = []) {
-  const urls = Object.keys(pages(webinar, posts, guides))
+export function sitemapXml(siteUrl, webinars, posts = [], guides = []) {
+  const urls = Object.keys(pages(webinars, posts, guides))
     .map((p) => `  <url><loc>${siteUrl}${p}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }

@@ -19,11 +19,17 @@ Routes (`src/main/index.cljs`, `@solidjs/router`):
 | Path | What | File |
 |---|---|---|
 | `/` | Home: hero, clients, services, work, contact | `site.cljs` |
-| `/webinar` | The webinar, its countdown and the signup form | `webinar.cljs` |
+| `/webinar` | The Swedish webinar, its countdown and the signup form | `webinar.cljs` |
+| `/webinar/en` | The English webinar, a separate event a week later | `webinar.cljs` |
 | `/book` | Book a call (HubSpot Meetings) | `book.cljs` |
 | `/guides` | The guides, and one guide | `guide.cljs` |
 
-- `webinar.json`: the webinar's title, start, agenda, Mailgun list and HubSpot
+- `webinar.json`: a list, one entry per language. Each is its own event with
+  its own date, Mailgun list and HubSpot properties, and holds every string
+  that page and its emails show, so nothing is hard-coded in two languages.
+  The first entry is the default and the one the home page advertises. Each
+  names the other in `altPath`, which is what the language link follows.
+  Per-entry: title, start, agenda,
   properties. The site and the server both read it, so the date lives here only.
 - `src/main/config.cljs`: the HubSpot Meetings link and contact details.
 - `src/main/highlight.cljs`: syntax highlighting for YAML, Bash and
@@ -31,7 +37,8 @@ Routes (`src/main/index.cljs`, `@solidjs/router`):
   fence) and the home page's panels (`:lang`). `npm test` tests it.
 - `src/main/typewriter.cljs`: the hero's typewriter, using `typed.js`.
 - The countdown is a Sqeave `defc` whose state is in the store under
-  `[:webinar/id 0]`, shared by the home page and `/webinar`.
+  `[:webinar/id 0]` for the Swedish webinar, shared by the home page and
+  `/webinar`, and `[:webinar/id 1]` for the English one.
 
 ## Prefilled signup links
 
@@ -83,8 +90,14 @@ Page counts live in `index.json` and the script warns when they drift.
 
 ## Webinar signups
 
-`POST /api/webinar/signup` (`server/index.mjs`) takes name, email, optional
+`POST /api/webinar/signup?lang=<sv|en>` (`server/index.mjs`) takes the
+`webinar` id the form belongs to, plus name, email, optional
 company and role, and a consent tick. It:
+
+The id decides which webinar a signup is filed under: its list, its CRM
+properties and the language of the confirmation. An unknown id falls back to
+the default rather than selecting nothing. `?lang=` only picks the language
+for errors raised before the body can be read.
 
 1. adds the person to the Mailgun list in `webinar.json` (created on first
    use), with company, role and signup time as list variables;
@@ -144,7 +157,12 @@ kubectl -n w3t-web exec deploy/w3t-web -- node server/send-join-link.mjs --yes  
 
 Two CronJobs in the chart send reminders to the list, one week and one day
 before (`app.reminders` in `chart/w3t-web/values.yaml`, Stockholm time). They
-send through the Mailgun template `webinar-reminder`, which
+send through a Mailgun template per language — `webinar-reminder` for
+English and `webinar-reminder-sv` for Swedish — which
+Both `send-reminder.mjs` and `send-join-link.mjs` act on one webinar: the
+first entry in `webinar.json` by default, or `--lang en` for another. They
+print which one they picked before sending, so check that line first.
+
 `server/send-reminder.mjs` creates or updates from `server/signup.mjs`, so the
 template in the Mailgun dashboard is always what gets sent. A reminder only
 goes out inside its window (week: 6 to 8 days before, day: 12 to 36 hours
