@@ -41,9 +41,14 @@ test('webinar.json names the HubSpot properties for its webinar', async () => {
   assert.equal(new Set(all.map((w) => w.hubspot.statusProperty)).size, all.length);
 });
 
-test('the page URI carries the source tag', () => {
+test('the page URI is the page they signed up on, with the source tag', async () => {
   assert.equal(hubspotSubmission(signup, opts).context.pageUri, 'https://w3t.se/webinar?src=li-ads-a-cost');
   assert.equal(hubspotSubmission({ ...signup, src: '' }, opts).context.pageUri, 'https://w3t.se/webinar');
+  // The English webinar is its own page, and must not report the Swedish one.
+  const fs = await import('node:fs');
+  const all = JSON.parse(fs.readFileSync(new URL('../webinar.json', import.meta.url), 'utf8'));
+  const en = all.find((w) => w.lang === 'en');
+  assert.equal(hubspotSubmission(signup, { ...opts, webinar: en }).context.pageUri, 'https://w3t.se/webinar/en?src=li-ads-a-cost');
 });
 
 test('hutk is kept only when it looks like a HubSpot cookie', () => {
