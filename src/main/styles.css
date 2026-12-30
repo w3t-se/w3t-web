@@ -11,6 +11,7 @@
   --accent: #f9a31a;       /* W3T orange */
   --accent-ink: #1a1000;
   --signal: #2f6bff;       /* webinar blue */
+  --w8s: #7c70ff;          /* w8s.cloud purple, as w8s.cloud serves it */
   --pad: max(24px, env(safe-area-inset-left, 0px));
   --font-logo: "Montserrat", "Arial Black", system-ui, sans-serif;
   --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -356,3 +357,37 @@ footer a:hover { color: var(--accent); }
 .agenda.needs li b { display: block; color: var(--fg); font-weight: 600; margin-bottom: 2px; }
 .agenda.needs li span { color: var(--muted); }
 .needs-note { margin-top: 18px; color: var(--fg); }
+
+/* --- w8s.cloud ------------------------------------------------------------
+   Our product carries its own mark and its own purple. It is deliberately not
+   the W3T orange: two brands in one header should stay telling apart. */
+.w8s-logo { display: inline-flex; align-items: center; gap: 9px; line-height: 1; white-space: nowrap; }
+.w8s-mark { width: 22px; height: 22px; flex: none; color: var(--w8s); }
+.w8s-word { font-weight: 700; letter-spacing: -0.01em; color: var(--fg); }
+.w8s-word span { font-weight: 600; color: var(--dim); }
+
+/* The nav hover is orange for W3T's own links; this one goes purple instead.
+   Equal specificity to `.nav ul a:not(.btn):hover`, so it has to come after. */
+.nav ul a.w8s-link { display: inline-flex; align-items: center; }
+.nav ul a.w8s-link:hover .w8s-mark { filter: brightness(1.25); }
+.nav ul a.w8s-link:hover .w8s-word,
+.nav ul a.w8s-link:hover .w8s-word span { color: var(--w8s); }
+
+/* The product band. The install command is three lines and the points run
+   long, so this stacks rather than using the two-column .svc idiom: a
+   centred panel, then the points two-up. */
+.w8s-lockup .w8s-mark { width: 34px; height: 34px; }
+.w8s-lockup .w8s-word { font-size: 28px; }
+.w8s-lockup:hover .w8s-mark { filter: brightness(1.25); }
+.w8s-lockup:hover .w8s-word, .w8s-lockup:hover .w8s-word span { color: var(--w8s); }
+.w8s-panel { max-width: 720px; margin: 52px auto 0; }
+.w8s-panel pre { min-height: 0; }
+.w8s-points { list-style: none; margin: 52px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 56px; }
+.w8s-points h3 { margin: 0 0 8px; font-size: 19px; letter-spacing: -0.02em; }
+.w8s-points p { margin: 0; color: var(--muted); font-size: 16px; max-width: 54ch; }
+.w8s-note { margin: 22px 0 0; color: var(--dim); font-size: 15px; }
+
+@media (max-width: 860px) {
+  .w8s-points { grid-template-columns: 1fr; gap: 28px; }
+  .w8s-panel { margin-top: 40px; }
+}

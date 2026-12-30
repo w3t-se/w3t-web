@@ -13,6 +13,37 @@
   #jsx [:svg {:viewBox "0 0 12 12" :fill "none" :stroke "currentColor" :stroke-width "1.8" :aria-hidden "true"}
         [:path {:d "M3 9l6-6M4 3h5v5"}]])
 
+(defn W8sMark
+  "The w8s.cloud mark: a hub cube wired to three cluster cubes.
+
+   The paths are the ones w8s.cloud serves itself, copied from the mark on
+   docs.w8s.cloud (its header component and its favicon.svg, which carry the
+   same geometry), so this is the real logo rather than an impression of it.
+   Strokes are currentColor, so the colour comes from CSS. If the mark ever
+   changes over there, it has to be copied again here."
+  []
+  #jsx [:svg {:class "w8s-mark" :viewBox "0 0 24 24" :fill "none"
+              :stroke "currentColor" :stroke-width "1.4"
+              :stroke-linecap "round" :stroke-linejoin "round"
+              :aria-hidden "true"}
+        [:line {:x1 "12" :y1 "12" :x2 "12" :y2 "3"}]
+        [:line {:x1 "12" :y1 "12" :x2 "19.79" :y2 "16.5"}]
+        [:line {:x1 "12" :y1 "12" :x2 "4.21" :y2 "16.5"}]
+        [:path {:d "M12 7 L16.33 9.5 L16.33 14.5 L12 17 L7.67 14.5 L7.67 9.5 Z M12 12 L16.33 9.5 M12 12 L12 17 M12 12 L7.67 9.5"}]
+        [:path {:d "M12 0.1 L14.51 1.55 L14.51 4.45 L12 5.9 L9.49 4.45 L9.49 1.55 Z M12 3 L14.51 1.55 M12 3 L12 5.9 M12 3 L9.49 1.55"}]
+        [:path {:d "M19.79 13.6 L22.3 15.05 L22.3 17.95 L19.79 19.4 L17.28 17.95 L17.28 15.05 Z M19.79 16.5 L22.3 15.05 M19.79 16.5 L19.79 19.4 M19.79 16.5 L17.28 15.05"}]
+        [:path {:d "M4.21 13.6 L6.72 15.05 L6.72 17.95 L4.21 19.4 L1.7 17.95 L1.7 15.05 Z M4.21 16.5 L6.72 15.05 M4.21 16.5 L4.21 19.4 M4.21 16.5 L1.7 15.05"}]])
+
+(defn W8sLogo
+  "Mark and wordmark together, written the way w8s.cloud writes it: the
+   name solid and the domain dimmed. The text is real text, so the link
+   still reads as \"w8s.cloud\" to a screen reader and the mark stays
+   decorative."
+  []
+  #jsx [:span {:class "w8s-logo"}
+        [W8sMark]
+        [:span {:class "w8s-word"} "w8s" [:span {} ".cloud"]]])
+
 (defn Header []
   #jsx [:header {}
         [:div {:class "wrap nav"}
@@ -22,7 +53,8 @@
           [:li {:class "hide-sm"} [A {:href "/webinar" :activeClass "nav-current"} "Webinar"]]
           [:li {:class "hide-sm"} [A {:href "/guides" :activeClass "nav-current"} "Guides"]]
           [:li {:class "hide-sm"} [A {:href "/blog" :activeClass "nav-current"} "Blog"]]
-          [:li {:class "hide-sm"} [:a {:href "https://w8s.cloud" :target "_blank" :rel "noopener"} "w8s.cloud"]]
+          [:li {:class "hide-sm"}
+           [:a {:class "w8s-link" :href "https://w8s.cloud" :target "_blank" :rel "noopener"} [W8sLogo]]]
           [:li {} [A {:class "btn btn-accent" :href "/book"} "Book a call"]]]]])
 
 ;; --- Hero --------------------------------------------------------------------
@@ -128,6 +160,49 @@
          [:div {:class "svcs"}
           (vec (map-indexed (fn [i s] #jsx [Service {:s s :flip (odd? i)}]) services))]]])
 
+;; --- w8s.cloud -----------------------------------------------------------
+
+(def w8s-install
+  ["helm upgrade --install w8s-agent \\"
+   "  oci://oci.w8s.cloud/charts/w8s-agent \\"
+   "  --set joinToken.value=<token>"])
+
+(def w8s-points
+  [{:title "One Helm command per cluster"
+    :body "The agent dials out to the hub. Nothing dials in, so no inbound port is opened and the cluster can sit behind NAT. A managed cluster, k3s on a VPS and kind on a laptop all connect the same way, and w8s never asks for credentials to your cloud account."}
+   {:title "A standard HTTPRoute becomes a public hostname"
+    :body "There is no custom resource to learn. Annotate a normal Gateway API HTTPRoute and the hub gives it a hostname and a tunnel, serving your Service over HTTPS. The same manifest still works without w8s."}
+   {:title "Services across clusters, builds in your own"
+    :body "A ServiceExport makes a Service reachable by name from your other clusters, encrypted end to end. Pipelines are plain scripts that run inside your cluster, not on our machines — this site is built and deployed that way."}
+   {:title "Straight answers about what it may do"
+    :body "The agent runs with the permission profile you choose at install. Whatever the profile, it never writes RBAC, CRDs or webhooks and never touches kube-system, and every request the hub makes of it is recorded in a ConfigMap you can read."}])
+
+(defn W8s
+  "Our own product, as a band on the home page. The claims here are the
+   ones in /blog/w8s-cloud; keep the two in step."
+  []
+  #jsx [:section {:class "band" :id "w8s"}
+        [:div {:class "wrap"}
+         [:div {:class "center"}
+          [:span {:class "pill"} "Our product"]
+          [:a {:class "w8s-lockup" :href "https://w8s.cloud" :target "_blank" :rel "noopener"}
+           [W8sLogo]]
+          [:h2 {} "One control plane for all your clusters"]
+          [:p {:class "lead"} "Most teams we work with don't have one Kubernetes cluster. w8s.cloud connects the ones you already run — with no VPN, no open ports and no cloud credentials handed over."]]
+         [:figure {:class "panel w8s-panel"}
+          [:figcaption {} "connect a cluster"]
+          [:pre {:innerHTML (highlight (.join w8s-install "\n") "bash")}]]
+         [:ul {:class "w8s-points"}
+          (mapv (fn [p] #jsx [:li {}
+                              [:h3 {} (:title p)]
+                              [:p {} (:body p)]])
+                w8s-points)]
+         [:div {:class "guide-cta"}
+          [:a {:class "btn btn-accent" :href "https://w8s.cloud" :target "_blank" :rel "noopener"}
+           "Visit w8s.cloud" [Arrow]]
+          [A {:class "btn btn-ghost" :href "/blog/w8s-cloud"} "How it works"]]
+         [:p {:class "w8s-note center-text"} "The Tadpole plan is free: two clusters, public routes, CI and GitOps."]]])
+
 ;; --- Work and contact --------------------------------------------------
 
 (def work
@@ -215,6 +290,7 @@
         [Hero]
         [Trust]
         [Services]
+        [W8s]
         [Work]
         [Guides]
         [Contact]])
