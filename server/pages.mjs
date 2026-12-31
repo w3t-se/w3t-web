@@ -171,3 +171,23 @@ export function sitemapXml(siteUrl, webinars, posts = [], guides = []) {
     .map((p) => `  <url><loc>${siteUrl}${p}</loc></url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
+
+/**
+ * The headers a static asset is served with.
+ *
+ * Hashed files under /assets are immutable; everything else is revalidated,
+ * so a new favicon or image reaches people without a hard refresh.
+ *
+ * sirv reads content types from mrmime, which has no entry for .ico, so the
+ * favicon would otherwise go out with no Content-Type at all. Browsers sniff
+ * it, but say what it is rather than rely on that.
+ */
+export function assetHeaders(pathname) {
+  const headers = {
+    'Cache-Control': pathname.startsWith('/assets/')
+      ? 'public, max-age=31536000, immutable'
+      : 'no-cache',
+  };
+  if (pathname.endsWith('.ico')) headers['Content-Type'] = 'image/x-icon';
+  return headers;
+}

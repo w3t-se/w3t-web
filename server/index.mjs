@@ -11,7 +11,7 @@ import {
   validateSignup, webinarInvite, confirmationEmail, notificationEmail, rateLimiter, consentText,
   withJoinUrl,
 } from './signup.mjs';
-import { headFor, renderPage, robotsTxt, sitemapXml } from './pages.mjs';
+import { assetHeaders, headFor, renderPage, robotsTxt, sitemapXml } from './pages.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SITE_DIR = process.env.SITE_DIR || path.resolve(here, '../dist');
@@ -70,10 +70,7 @@ const assets = sirv(SITE_DIR, {
   onNoMatch: (req, res) => page(res, new URL(req.url, 'http://localhost').pathname),
   etag: true,
   setHeaders(res, pathname) {
-    res.setHeader(
-      'Cache-Control',
-      pathname.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
-    );
+    for (const [k, v] of Object.entries(assetHeaders(pathname))) res.setHeader(k, v);
   },
 });
 

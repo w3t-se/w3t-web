@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { headFor, renderPage, robotsTxt, sitemapXml, webinarEvent } from './pages.mjs';
+import { assetHeaders, headFor, renderPage, robotsTxt, sitemapXml, webinarEvent } from './pages.mjs';
 
 const webinars = JSON.parse(fs.readFileSync(new URL('../webinar.json', import.meta.url), 'utf8'));
 const webinar = webinars[0];
@@ -85,4 +85,20 @@ test('each Event carries its own language, date and page', () => {
   assert.equal(sv.location.url, 'https://w3t.se/webinar');
   assert.equal(en.location.url, 'https://w3t.se/webinar/en');
   assert.notEqual(sv.startDate, en.startDate);
+});
+
+test('hashed assets are immutable and everything else revalidates', () => {
+  assert.equal(
+    assetHeaders('/assets/index-abc123.js')['Cache-Control'],
+    'public, max-age=31536000, immutable',
+  );
+  assert.equal(assetHeaders('/favicon.ico')['Cache-Control'], 'no-cache');
+  assert.equal(assetHeaders('/images/w3t.png')['Cache-Control'], 'no-cache');
+});
+
+test('the favicon is served as an icon, which mrmime does not know', () => {
+  // sirv takes content types from mrmime, which has no .ico entry, so
+  // without this the favicon goes out with no Content-Type at all.
+  assert.equal(assetHeaders('/favicon.ico')['Content-Type'], 'image/x-icon');
+  assert.equal(assetHeaders('/images/w3t.png')['Content-Type'], undefined);
 });
