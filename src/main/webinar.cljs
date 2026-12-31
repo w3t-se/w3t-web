@@ -30,8 +30,15 @@
   (let [i (if (fn? idx) (idx) idx)]
     (or (nth webinars i) default-webinar)))
 
-;; The home page advertises the Swedish webinar.
-(def short-title (:shortTitle default-webinar))
+;; The home page is in English, so it advertises the English webinar.
+;; Found by language rather than by position, so reordering webinar.json
+;; cannot quietly put Swedish on an English page.
+(def home-index
+  (let [i (.findIndex webinars (fn [w] (= "en" (:lang w))))]
+    (if (neg? i) 0 i)))
+(def ^:private home-webinar (nth webinars home-index default-webinar))
+(def short-title (:shortTitle home-webinar))
+(def home-path (:path home-webinar))
 
 (defn- pad [n] (.padStart (str n) 2 "0"))
 
@@ -43,6 +50,15 @@
      (pad (js/Math.floor (/ (mod s 86400) 3600)))
      (pad (js/Math.floor (/ (mod s 3600) 60)))
      (pad (mod s 60))]))
+
+(defn- short-date
+  "Day and month only, written in the webinar's own language: the label on
+   the language switch, where the full sentence would not fit."
+  [w]
+  (if (:start w)
+    (.toLocaleDateString (js/Date. (:start w)) (:locale w)
+                         {:day "numeric" :month "short" :timeZone "Europe/Stockholm"})
+    (:tbd (:ui w))))
 
 (defn format-start
   "The start, written for the webinar's own language."
@@ -188,8 +204,18 @@
             [:span {:class "pill"} (:pill (:ui (w)))]
             [:h1 {:class "page-title"} (:title (w))]
             [:p {:class "lead"} (:summary (w))]
-            [:p {:class "webinar-lang"}
-             [A {:href (:altPath (w))} (:altLangName (w))]]]
+            [:div {:class "lang-switch" :role "group"
+                   :aria-label (:langSwitch (:ui (w)))}
+             [:span {:class "lang-switch-label"} (:langSwitch (:ui (w)))]
+             [:div {:class "lang-opts"}
+              (mapv (fn [x]
+                      (let [on (= (:path x) (:path (w)))]
+                        #jsx [A {:href (:path x)
+                                 :class (if on "lang-opt lang-opt-on" "lang-opt")
+                                 :aria-current (if on "page" nil)}
+                              [:span {:class "lang-opt-name"} (:langName x)]
+                              [:span {:class "lang-opt-date"} (short-date x)]]))
+                    webinars)]]]
            [:div {:class "webinar-form"} [SignupForm]]
            [:div {:class "webinar-when"} [Countdown {:ident [:webinar/id (idx)]}]]
            [:div {:class "webinar-agenda"}

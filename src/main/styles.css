@@ -333,7 +333,8 @@ footer a:hover { color: var(--accent); }
   .webinar-form .signup .check { font-size: 13px; margin-top: 10px; }
   .webinar-form .signup .signup-who { margin-top: 10px; padding: 9px 11px; font-size: 14.5px; }
   .webinar-form .signup button[type="submit"] { margin-top: 10px; padding: 12px 16px; font-size: 16px; }
-  .webinar-lang { font-size: 14px; }
+  .lang-opt-name { font-size: 14px; }
+  .lang-opt-date { font-size: 12px; }
   .webinar-when .countdown { gap: 12px; }
   .webinar-when .countdown div { width: 58px; }
   .webinar-when .countdown b { font-size: 26px; }
@@ -346,9 +347,6 @@ footer a:hover { color: var(--accent); }
 .linkish:hover { color: var(--fg); }
 
 /* The other language, next to the title. */
-.webinar-lang { margin: 0; font-size: 15px; }
-.webinar-lang a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
-.webinar-lang a:hover { color: var(--accent); }
 
 /* "What you need in place": the labels are phrases, not durations, so
    they get their own line rather than the agenda's narrow first column. */
@@ -361,14 +359,17 @@ footer a:hover { color: var(--accent); }
 /* --- w8s.cloud ------------------------------------------------------------
    Our product carries its own mark and its own purple. It is deliberately not
    the W3T orange: two brands in one header should stay telling apart. */
-.w8s-logo { display: inline-flex; align-items: center; gap: 9px; line-height: 1; white-space: nowrap; }
-.w8s-mark { width: 22px; height: 22px; flex: none; color: var(--w8s); }
-.w8s-word { font-weight: 700; letter-spacing: -0.01em; color: var(--fg); }
+/* The wordmark stays in the normal inline flow, so it shares a line box
+   with the other nav links and sits on their baseline; an inline-flex
+   lockup rode 3px high because the mark drove its height. The mark is
+   sized in em and nudged off the baseline, so it tracks the text at any
+   size - 22px in the nav, 38px in the band - with no second rule. */
+.w8s-logo { white-space: nowrap; font-weight: 700; letter-spacing: -0.01em; color: var(--fg); }
+.w8s-mark { width: 1.35em; height: 1.35em; vertical-align: -0.34em; margin-right: 0.44em; color: var(--w8s); }
 .w8s-word span { font-weight: 600; color: var(--dim); }
 
 /* The nav hover is orange for W3T's own links; this one goes purple instead.
    Equal specificity to `.nav ul a:not(.btn):hover`, so it has to come after. */
-.nav ul a.w8s-link { display: inline-flex; align-items: center; }
 .nav ul a.w8s-link:hover .w8s-mark { filter: brightness(1.25); }
 .nav ul a.w8s-link:hover .w8s-word,
 .nav ul a.w8s-link:hover .w8s-word span { color: var(--w8s); }
@@ -376,8 +377,7 @@ footer a:hover { color: var(--accent); }
 /* The product band. The install command is three lines and the points run
    long, so this stacks rather than using the two-column .svc idiom: a
    centred panel, then the points two-up. */
-.w8s-lockup .w8s-mark { width: 34px; height: 34px; }
-.w8s-lockup .w8s-word { font-size: 28px; }
+.w8s-lockup .w8s-logo { font-size: 28px; }
 .w8s-lockup:hover .w8s-mark { filter: brightness(1.25); }
 .w8s-lockup:hover .w8s-word, .w8s-lockup:hover .w8s-word span { color: var(--w8s); }
 .w8s-panel { max-width: 720px; margin: 52px auto 0; }
@@ -390,4 +390,29 @@ footer a:hover { color: var(--accent); }
 @media (max-width: 860px) {
   .w8s-points { grid-template-columns: 1fr; gap: 28px; }
   .w8s-panel { margin-top: 40px; }
+}
+
+/* --- Webinar language switch ----------------------------------------------
+   Two events on two dates in two languages, so the choice is shown as both
+   options side by side with their dates rather than a bare link to "the
+   other one": from a link alone you cannot tell you are also changing date. */
+.lang-switch { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.lang-switch-label { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.lang-opts { display: flex; gap: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.lang-opt {
+  display: flex; flex-direction: column; gap: 2px; min-width: 104px;
+  padding: 9px 14px; border-radius: 6px; border: 1px solid transparent;
+  color: var(--muted); text-decoration: none;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.lang-opt:hover { color: var(--fg); border-color: var(--line); }
+.lang-opt-name { font-weight: 600; font-size: 15px; line-height: 1.2; }
+.lang-opt-date { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.lang-opt-on { background: var(--signal); border-color: var(--signal); color: #fff; }
+.lang-opt-on:hover { color: #fff; border-color: var(--signal); }
+.lang-opt-on .lang-opt-date { color: color-mix(in srgb, #fff 78%, transparent); }
+
+@media (max-width: 420px) {
+  .lang-opts { width: 100%; }
+  .lang-opt { flex: 1; min-width: 0; padding: 9px 10px; }
 }

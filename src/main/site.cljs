@@ -4,7 +4,7 @@
             ["@solidjs/router" :refer [A useLocation]]
             ["./typewriter.cljs" :refer [Typewriter]]
             ["./starfield.cljs" :refer [Starfield]]
-            ["./webinar.cljs" :refer [Countdown short-title]]
+            ["./webinar.cljs" :refer [Countdown short-title home-index home-path]]
             ["./highlight.cljs" :refer [highlight]]
             ["./config.cljs" :as config]
             ["../../resources/public/guides/index.json$default" :as guides]))
@@ -44,18 +44,29 @@
         [W8sMark]
         [:span {:class "w8s-word"} "w8s" [:span {} ".cloud"]]])
 
-(defn Header []
-  #jsx [:header {}
-        [:div {:class "wrap nav"}
-         [A {:class "logo" :href "/" :aria-label "W3T home"} "W3T"]
-         [:ul {}
-          [:li {:class "hide-sm"} [A {:href "/#services"} "Services"]]
-          [:li {:class "hide-sm"} [A {:href "/webinar" :activeClass "nav-current"} "Webinar"]]
-          [:li {:class "hide-sm"} [A {:href "/guides" :activeClass "nav-current"} "Guides"]]
-          [:li {:class "hide-sm"} [A {:href "/blog" :activeClass "nav-current"} "Blog"]]
-          [:li {:class "hide-sm"}
-           [:a {:class "w8s-link" :href "https://w8s.cloud" :target "_blank" :rel "noopener"} [W8sLogo]]]
-          [:li {} [A {:class "btn btn-accent" :href "/book"} "Book a call"]]]]])
+(defn Header
+  "The nav. Webinar points at the English page, because the rest of this
+   header is English. /webinar is the Swedish one and stays where it is:
+   the invite links already sent to the Swedish list point there, and
+   moving it would land them on the wrong language and the wrong date.
+   The item is marked current on either page, so the Swedish one does not
+   look like somewhere else on the site."
+  []
+  (let [loc (useLocation)]
+    #jsx [:header {}
+          [:div {:class "wrap nav"}
+           [A {:class "logo" :href "/" :aria-label "W3T home"} "W3T"]
+           [:ul {}
+            [:li {:class "hide-sm"} [A {:href "/#services"} "Services"]]
+            [:li {:class "hide-sm"}
+             [A {:href "/webinar/en"
+                 :class (if (.startsWith (.-pathname loc) "/webinar") "nav-current" "")}
+              "Webinar"]]
+            [:li {:class "hide-sm"} [A {:href "/guides" :activeClass "nav-current"} "Guides"]]
+            [:li {:class "hide-sm"} [A {:href "/blog" :activeClass "nav-current"} "Blog"]]
+            [:li {:class "hide-sm"}
+             [:a {:class "w8s-link" :href "https://w8s.cloud" :target "_blank" :rel "noopener"} [W8sLogo]]]
+            [:li {} [A {:class "btn btn-accent" :href "/book"} "Book a call"]]]]]))
 
 ;; --- Hero --------------------------------------------------------------------
 
@@ -72,8 +83,8 @@
          [:div {:class "ctas"}
           [A {:class "btn btn-accent" :href "/book"} "Get in touch" [Arrow]]
           [A {:class "btn btn-ghost" :href "/#services"} "View services"]]
-         [Countdown {:ident [:webinar/id 0]}]
-         [A {:class "btn btn-signal" :href "/webinar"} (str "Webinar Signup: " short-title) [Arrow]]]])
+         [Countdown {:ident [:webinar/id home-index]}]
+         [A {:class "btn btn-signal" :href home-path} (str "Webinar Signup: " short-title) [Arrow]]]])
 
 (defn Trust []
   (let [names ["Länsförsäkringar" "KEYFACTOR" "SMHI" "agronod"]]

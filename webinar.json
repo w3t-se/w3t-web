@@ -69,7 +69,8 @@
       "minutes": "minuter",
       "seconds": "sekunder",
       "tz": "svensk tid",
-      "tbd": "Datum meddelas inom kort"
+      "tbd": "Datum meddelas inom kort",
+      "langSwitch": "Välj språk och datum"
     },
     "form": {
       "heading": "Boka din plats",
@@ -208,7 +209,8 @@
       "minutes": "minutes",
       "seconds": "seconds",
       "tz": "Stockholm time",
-      "tbd": "Date announced soon"
+      "tbd": "Date announced soon",
+      "langSwitch": "Choose language and date"
     },
     "form": {
       "heading": "Save your seat",
