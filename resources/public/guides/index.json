@@ -9,7 +9,7 @@
     "title": "Procuring a Kubernetes platform",
     "subtitle": "How to classify the purchase, decide what you are actually buying, and write requirements that tell suppliers apart — without specifying the part that is already solved.",
     "summary": "The decision that shapes everything else: where the platform runs, and how much of it you run yourselves. Plus the eight jobs a platform team is quietly carrying, the open-source components behind each, Swedish procurement routes and a one-page checklist.",
-    "pages": 15
+    "pages": 16
   },
   {
     "slug": "upphandla-kubernetes",
@@ -21,6 +21,6 @@
     "title": "Att upphandla en Kubernetes-plattform",
     "subtitle": "Hur ni klassar köpet, bestämmer vad ni faktiskt köper och skriver krav som skiljer leverantörer åt — utan att kravställa den del som redan är löst.",
     "summary": "Beslutet som avgör allt annat: var plattformen körs, och hur mycket av den ni driver själva. Plus de åtta uppgifter ett plattformsteam bär i tysthet, komponenterna i öppen källkod bakom var och en, upphandlingsvägar i Sverige och en checklista på en sida.",
-    "pages": 15
+    "pages": 16
   }
 ]

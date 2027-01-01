@@ -119,3 +119,7 @@ code{ font-family:var(--font-mono); font-size:8.4pt; background:#f4f4f7; padding
    that differ from the site's own .prose are set here. */
 .guide-prose li:has(> input[type="checkbox"]){ list-style:none; }
 .guide-prose input[type="checkbox"]{ accent-color:#f9a31a; margin-right:6px; }
+
+/* Diagrams are inline SVG drawn in currentColor plus the accent, so one
+   drawing serves the white PDF and the dark website without a second copy. */
+.guide-body svg{ display:block; width:100%; height:auto; margin:7mm 0; break-inside:avoid; }

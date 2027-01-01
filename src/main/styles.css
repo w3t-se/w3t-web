@@ -430,3 +430,7 @@ footer a:hover { color: var(--accent); }
 @media (max-width: 420px) {
   .guide-langs { width: 100%; }
 }
+
+/* Guide diagrams: inline SVG in currentColor, so the same drawing reads on
+   this dark page and in the white PDF. */
+.prose svg { display: block; width: 100%; height: auto; margin: 1.6em 0; }

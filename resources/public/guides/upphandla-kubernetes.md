@@ -63,6 +63,24 @@ Skala bort produktnamnen och ett plattformsteam utför åtta uppgifter. Varje up
 
 Lägg till virtuella maskiner om ni migrerar sådana (KubeVirt), så är formen tydlig.
 
+
+<svg viewBox="0 0 760 196" role="img" aria-label="Åtta plattformsuppgifter ovanpå ett Kubernetes-kluster" style="width:100%;height:auto">
+<g font-size="12.5" font-family="inherit">
+<text x="25" y="12" fill="#f9a31a" font-weight="700" font-size="11" letter-spacing="1.2">VAD ERT TEAM UNDERHÅLLER</text>
+<rect x="25" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="39" y="42" fill="currentColor" font-weight="700">Åtkomst</text><text x="39" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">SSO, utan VPN</text>
+<rect x="205" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="219" y="42" fill="currentColor" font-weight="700">Insyn</text><text x="219" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">mätvärden, loggar, skal</text>
+<rect x="385" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="399" y="42" fill="currentColor" font-weight="700">Bygge</text><text x="399" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">CI i era kluster</text>
+<rect x="565" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="579" y="42" fill="currentColor" font-weight="700">Leverans</text><text x="579" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">GitOps</text>
+<rect x="25" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="39" y="98" fill="currentColor" font-weight="700">Policy</text><text x="39" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">skanning, admission</text>
+<rect x="205" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="219" y="98" fill="currentColor" font-weight="700">Publicering</text><text x="219" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">namn, TLS, lastbalans</text>
+<rect x="385" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="399" y="98" fill="currentColor" font-weight="700">Kluster emellan</text><text x="399" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">tjänster mellan dem</text>
+<rect x="565" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="579" y="98" fill="currentColor" font-weight="700">Data</text><text x="579" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">lagring, backup</text>
+<rect x="25" y="140" width="710" height="46" rx="6" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45"/>
+<text x="43" y="162" fill="currentColor" font-weight="700">Kubernetes, och operativsystemet under det</text>
+<text x="43" y="178" fill="currentColor" fill-opacity=".62">Moget, standard och genuint tråkigt — den del som redan är löst</text>
+</g>
+</svg>
+
 Varje komponent ovan är gratis att ladda ner. **Ingen av dem är gratis att driva.** Kostnaden är inte licensen; det är integrationen, uppgraderingstrampkvarnen över ett dussin oberoende släppcykler, och att var och en av dem är någons söndag.
 
 Den användbara upphandlingsfrågan är alltså inte *"vilken ingress-controller?"*. Den är:
@@ -98,6 +116,44 @@ Nästan alla slår ihop de här till en. Antagandet är att *moln* betyder att n
 | **3 · Samdriftad** | Ovanstående, plus uppgraderingar och patchning av plattformslagret | Era applikationer | Delat — definiera per lager |
 | **4 · Helt driftad** | Ovanstående, plus drift av plattformen och hantering av dess incidenter | Era applikationer | Leverantören |
 
+
+<svg viewBox="0 0 760 248" role="img" aria-label="Varje kombination av var plattformen körs och hur mycket ni driver går att köpa" style="width:100%;height:auto">
+<g font-family="inherit">
+<text x="186" y="14" fill="#f9a31a" font-size="10.5" font-weight="700" letter-spacing="1.2">HUR MYCKET NI DRIVER &#8594;</text>
+<text x="14" y="14" fill="#f9a31a" font-size="10.5" font-weight="700" letter-spacing="1.2">VAR &#8595;</text>
+<text x="196" y="34" fill="currentColor" fill-opacity=".75" font-size="11.5" font-weight="600">1 Prenumeration</text>
+<text x="336" y="34" fill="currentColor" fill-opacity=".75" font-size="11.5" font-weight="600">2 Införande &amp; överlämning</text>
+<text x="476" y="34" fill="currentColor" fill-opacity=".75" font-size="11.5" font-weight="600">3 Samdriftad</text>
+<text x="616" y="34" fill="currentColor" fill-opacity=".75" font-size="11.5" font-weight="600">4 Helt driftad</text>
+<text x="14" y="72" fill="currentColor" font-weight="600" font-size="12">Egna servrar</text>
+<line x1="14" y1="82" x2="746" y2="82" stroke="currentColor" stroke-opacity=".12"/>
+<circle cx="226" cy="67" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="366" cy="67" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="506" cy="67" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="646" cy="67" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<text x="14" y="116" fill="currentColor" font-weight="600" font-size="12">Er virtualisering</text>
+<line x1="14" y1="126" x2="746" y2="126" stroke="currentColor" stroke-opacity=".12"/>
+<circle cx="226" cy="111" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="366" cy="111" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="506" cy="111" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="646" cy="111" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<text x="14" y="160" fill="currentColor" font-weight="600" font-size="12">Europeisk molntjänst</text>
+<line x1="14" y1="170" x2="746" y2="170" stroke="currentColor" stroke-opacity=".12"/>
+<circle cx="226" cy="155" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="366" cy="155" r="11" fill="#f9a31a" fill-opacity=".18" stroke="#f9a31a"/>
+<circle cx="366" cy="155" r="3.4" fill="#f9a31a"/>
+<circle cx="506" cy="155" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="646" cy="155" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<text x="14" y="204" fill="currentColor" font-weight="600" font-size="12">Hyperscaler</text>
+<line x1="14" y1="214" x2="746" y2="214" stroke="currentColor" stroke-opacity=".12"/>
+<circle cx="226" cy="199" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="366" cy="199" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="506" cy="199" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="646" cy="199" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<text x="14" y="240" fill="currentColor" fill-opacity=".62" font-size="11.5">Varje punkt går att köpa. Ringen är exemplet: nivå 2, i europeisk molntjänst.</text>
+</g>
+</svg>
+
 **De två axlarna är oberoende av varandra.** Nivå 1 på er egen hårdvara, nivå 4 i europeisk molntjänst, nivå 2 hos en hyperscaler — alla är fullt normala, och varje kombination går att köpa. En leverantör som antyder något annat beskriver sin egen produkt, inte era alternativ.
 
 > **Skriv den här meningen före allt annat**
@@ -107,13 +163,9 @@ Nästan alla slår ihop de här till en. Antagandet är att *moln* betyder att n
 
 Nivån ni väljer avgör också hur svårt det blir att lämna. Nivå 1 och 2 håller kunskapen inne i er organisation, så avvecklingen blir mest en kommersiell fråga. Nivå 4 flyttar kunskapen till leverantören, vilket är ett helt legitimt val — men prissätt avvecklingen i början, inte år tre. Se avsnitt 10.
 
-### Var vi står, eftersom ni kommer att fråga
+För tydlighets skull: vi arbetar mest på nivå 1 och 2, och vi bedömer en leverans efter om er egen driftorganisation kan köra plattformen utan oss. Den slagsidan syns på sina ställen nedan — väg in den.
 
-Vi säljer mest **nivå 1 och nivå 2**, och det vi tar mest på allvar är överlämningen. Måttet vi håller oss själva till är om er egen driftorganisation kan köra plattformen utan oss — kan de inte det har vi sålt fel, oavsett hur bra den fungerar den dag vi går.
-
-Vi gör nivå 3 och 4 där det genuint passar er. Vi kommer också att fråga er först om ni hellre vill äga den själva, för i de flesta organisationer som redan har ett driftteam visar sig svaret vara ja.
-
-## 5. Fem öppna lager, ett nummer att ringa
+## 5. Fem öppna lager
 
 En plattform som går att köpa och att lämna ser ut så här, nerifrån och upp:
 
@@ -124,6 +176,17 @@ En plattform som går att köpa och att lämna ser ut så här, nerifrån och up
 | **Kubernetes** | Standardversionen, med nätverk och lagring på plats. |
 | **Operativsystem** | Ett OS enbart för Kubernetes — ingen SSH, hela systemet uppgraderas på en gång — som Talos Linux. |
 | **Servrar** | Era egna, eller dedikerade maskiner i europeisk molntjänst. |
+
+
+<svg viewBox="0 0 760 282" role="img" aria-label="Fem lager, från servrar längst ner till era appar högst upp" style="width:100%;height:auto">
+<g font-size="12.5" font-family="inherit">
+<rect x="20" y="10" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="30" fill="currentColor" font-weight="700">Era appar</text><text x="38" y="45" fill="currentColor" fill-opacity=".62" font-size="11.5">I containrar. De virtuella maskiner som måste finnas kvar körs bredvid.</text>
+<rect x="20" y="62" width="720" height="44" rx="6" fill="#f9a31a" fill-opacity=".07" stroke="#f9a31a" stroke-opacity=".75"/><text x="38" y="82" fill="currentColor" font-weight="700">Plattformslagret</text><text x="38" y="97" fill="currentColor" fill-opacity=".62" font-size="11.5">De åtta uppgifterna ovan: åtkomst, insyn, bygge, leverans, policy, publicering, kluster emellan, data.</text>
+<rect x="20" y="114" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="134" fill="currentColor" font-weight="700">Kubernetes</text><text x="38" y="149" fill="currentColor" fill-opacity=".62" font-size="11.5">Standardversionen, med nätverk och lagring på plats.</text>
+<rect x="20" y="166" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="186" fill="currentColor" font-weight="700">Operativsystem</text><text x="38" y="201" fill="currentColor" fill-opacity=".62" font-size="11.5">Byggt enbart för Kubernetes — ingen SSH, uppgraderas i sin helhet.</text>
+<rect x="20" y="218" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="238" fill="currentColor" font-weight="700">Servrar</text><text x="38" y="253" fill="currentColor" fill-opacity=".62" font-size="11.5">Era egna, eller dedikerade maskiner i europeisk molntjänst.</text>
+</g>
+</svg>
 
 Testet som betyder något är **utbytbarhet**. Är fyra av de fem lagren öppen källkod och standard innebär ett leverantörsbyte att ni byter ett lager, inte bygger om hela miljön. Fråga varje anbudsgivare, skriftligen:
 
@@ -259,20 +322,15 @@ Ta med den här in i mötet.
 
 ## Att prata med oss
 
-Ni kan använda allt ovanstående utan att prata med oss, och vi ser hellre att ni gör det än att ni köper något som inte passar. Är det användbart att testa ett kravutkast mot en leverantör som svarar rakt, gör vi gärna det.
+Allt ovanstående går att använda utan oss, och vi ser hellre att ni gör det än att ni köper något som inte passar.
 
-Det här gör vi utan kostnad, utan förväntan på en upphandling:
-
-- **Läser ett kravutkast** och säger vilka krav som av misstag smalnar av ert fält, och vilka ingen leverantör kan besvara som de är skrivna.
-- **Besvarar en RFI** skriftligen, i det format ni skickar den.
-- **Deltar i en marknadsdialog** med era arkitekter, och skickar våra svar skriftligt efteråt så att de finns på pränt.
+Hjälper det att testa ett utkast mot någon som svarar rakt, läser vi en kravlista och säger vilka krav som av misstag smalnar av ert fält, eller besvarar en RFI skriftligen i det format ni skickar den. Utan kostnad, och utan förväntan.
 
 > **W3T AB**  
 > Kubernetes, DevOps och plattformsteknik · Sverige
 >
 > **E-post** [info@w3t.se](mailto:info@w3t.se)  
 > **Webb** [w3t.se](https://w3t.se) · **Boka ett samtal** [w3t.se/book](https://w3t.se/book)  
-> **LinkedIn** [linkedin.com/company/80320606](https://www.linkedin.com/company/80320606)  
-> **Vår plattform** [w8s.cloud](https://w8s.cloud) — fritt att prova på två kluster
+> **LinkedIn** [linkedin.com/company/80320606](https://www.linkedin.com/company/80320606)
 
 Jämför ni oss med andra: de tre frågorna i avsnitt 5 är de vi själva vill bli tillfrågade om. Ställ dem till oss också.

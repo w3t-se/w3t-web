@@ -63,6 +63,24 @@ Strip away the product names and a platform team is doing eight jobs. Each has e
 
 Add virtual machines if you are migrating them (KubeVirt), and the shape is clear.
 
+
+<svg viewBox="0 0 760 196" role="img" aria-label="Eight platform jobs stacked on top of a Kubernetes cluster" style="width:100%;height:auto">
+<g font-size="12.5" font-family="inherit">
+<text x="25" y="12" fill="#f9a31a" font-weight="700" font-size="11" letter-spacing="1.2">WHAT YOUR TEAM MAINTAINS</text>
+<rect x="25" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="39" y="42" fill="currentColor" font-weight="700">Access</text><text x="39" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">SSO, no VPN</text>
+<rect x="205" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="219" y="42" fill="currentColor" font-weight="700">Visibility</text><text x="219" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">metrics, logs, shell</text>
+<rect x="385" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="399" y="42" fill="currentColor" font-weight="700">Build</text><text x="399" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">CI in your clusters</text>
+<rect x="565" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="579" y="42" fill="currentColor" font-weight="700">Delivery</text><text x="579" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">GitOps</text>
+<rect x="25" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="39" y="98" fill="currentColor" font-weight="700">Policy</text><text x="39" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">scanning, admission</text>
+<rect x="205" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="219" y="98" fill="currentColor" font-weight="700">Publishing</text><text x="219" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">names, TLS, balancing</text>
+<rect x="385" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="399" y="98" fill="currentColor" font-weight="700">Cross-cluster</text><text x="399" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">services between them</text>
+<rect x="565" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="579" y="98" fill="currentColor" font-weight="700">Data</text><text x="579" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">storage, backup</text>
+<rect x="25" y="140" width="710" height="46" rx="6" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45"/>
+<text x="43" y="162" fill="currentColor" font-weight="700">Kubernetes, and the operating system under it</text>
+<text x="43" y="178" fill="currentColor" fill-opacity=".62">Mature, standard, and genuinely boring — the part that is already solved</text>
+</g>
+</svg>
+
 Every component above is free to download. **None of them is free to run.** The cost is not the licence; it is the integration, the upgrade treadmill across a dozen independent release cadences, and the fact that each one is somebody's Sunday.
 
 So the useful procurement question is not *"which ingress controller?"*. It is:
@@ -98,6 +116,44 @@ Almost everyone collapses these into one. The assumption is that *cloud* means s
 | **3 · Co-managed** | The above, plus upgrades and patching of the platform layer | Your applications | Shared — define it per layer |
 | **4 · Fully operated** | The above, plus running the platform and responding to its incidents | Your applications | Supplier |
 
+
+<svg viewBox="0 0 760 248" role="img" aria-label="Every combination of where the platform runs and how much you run is purchasable" style="width:100%;height:auto">
+<g font-family="inherit">
+<text x="186" y="14" fill="#f9a31a" font-size="10.5" font-weight="700" letter-spacing="1.2">HOW MUCH YOU RUN &#8594;</text>
+<text x="14" y="14" fill="#f9a31a" font-size="10.5" font-weight="700" letter-spacing="1.2">WHERE &#8595;</text>
+<text x="196" y="34" fill="currentColor" fill-opacity=".75" font-size="11.5" font-weight="600">1 Subscription</text>
+<text x="336" y="34" fill="currentColor" fill-opacity=".75" font-size="11.5" font-weight="600">2 Deploy &amp; hand over</text>
+<text x="476" y="34" fill="currentColor" fill-opacity=".75" font-size="11.5" font-weight="600">3 Co-managed</text>
+<text x="616" y="34" fill="currentColor" fill-opacity=".75" font-size="11.5" font-weight="600">4 Fully operated</text>
+<text x="14" y="72" fill="currentColor" font-weight="600" font-size="12">Your own servers</text>
+<line x1="14" y1="82" x2="746" y2="82" stroke="currentColor" stroke-opacity=".12"/>
+<circle cx="226" cy="67" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="366" cy="67" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="506" cy="67" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="646" cy="67" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<text x="14" y="116" fill="currentColor" font-weight="600" font-size="12">Your virtualisation</text>
+<line x1="14" y1="126" x2="746" y2="126" stroke="currentColor" stroke-opacity=".12"/>
+<circle cx="226" cy="111" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="366" cy="111" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="506" cy="111" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="646" cy="111" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<text x="14" y="160" fill="currentColor" font-weight="600" font-size="12">European cloud</text>
+<line x1="14" y1="170" x2="746" y2="170" stroke="currentColor" stroke-opacity=".12"/>
+<circle cx="226" cy="155" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="366" cy="155" r="11" fill="#f9a31a" fill-opacity=".18" stroke="#f9a31a"/>
+<circle cx="366" cy="155" r="3.4" fill="#f9a31a"/>
+<circle cx="506" cy="155" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="646" cy="155" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<text x="14" y="204" fill="currentColor" font-weight="600" font-size="12">Hyperscaler</text>
+<line x1="14" y1="214" x2="746" y2="214" stroke="currentColor" stroke-opacity=".12"/>
+<circle cx="226" cy="199" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="366" cy="199" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="506" cy="199" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<circle cx="646" cy="199" r="3.4" fill="currentColor" fill-opacity=".42"/>
+<text x="14" y="240" fill="currentColor" fill-opacity=".62" font-size="11.5">Every dot is purchasable. The ring is the worked example: level 2, in a European cloud.</text>
+</g>
+</svg>
+
 **These two axes are independent.** Level 1 on your own hardware, level 4 in a European cloud, level 2 on a hyperscaler — all of them are ordinary, and any combination is purchasable. A supplier who implies otherwise is describing their own product, not your options.
 
 > **Write this sentence before anything else**
@@ -107,13 +163,9 @@ Almost everyone collapses these into one. The assumption is that *cloud* means s
 
 The level you choose also sets how hard it is to leave. Level 1 and 2 keep the knowledge inside your organisation, so exit is mostly commercial. Level 4 moves the knowledge to the supplier, which is a legitimate choice — but price the exit at the start, not in year three. See section 10.
 
-### Where we sit, since you will ask
+For disclosure: we work mostly at levels 1 and 2, and we judge a delivery by whether your own operations team can run the platform without us. That bias will show in places below — weigh it accordingly.
 
-We sell mostly **level 1 and level 2**, and the part we take most seriously is the handover. The measure we hold ourselves to is whether your own operations team can run the platform without us — if they cannot, we have mis-sold it, regardless of how well it is running on the day we leave.
-
-We will do level 3 and 4 where it genuinely suits you. We will also ask you first whether you would rather own it, because for most organisations with an operations team already, the answer turns out to be yes.
-
-## 5. Five open layers, one number to call
+## 5. Five open layers
 
 A platform that can be bought and left behind looks like this, bottom to top:
 
@@ -124,6 +176,17 @@ A platform that can be bought and left behind looks like this, bottom to top:
 | **Kubernetes** | The standard release, with networking and storage in place. |
 | **Operating system** | An OS built only for Kubernetes — no SSH, upgraded as a whole — such as Talos Linux. |
 | **Servers** | Yours, or dedicated machines in a European cloud. |
+
+
+<svg viewBox="0 0 760 282" role="img" aria-label="Five layers, from servers at the bottom to your apps at the top" style="width:100%;height:auto">
+<g font-size="12.5" font-family="inherit">
+<rect x="20" y="10" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="30" fill="currentColor" font-weight="700">Your apps</text><text x="38" y="45" fill="currentColor" fill-opacity=".62" font-size="11.5">In containers. The VMs that must remain run alongside them.</text>
+<rect x="20" y="62" width="720" height="44" rx="6" fill="#f9a31a" fill-opacity=".07" stroke="#f9a31a" stroke-opacity=".75"/><text x="38" y="82" fill="currentColor" font-weight="700">The platform layer</text><text x="38" y="97" fill="currentColor" fill-opacity=".62" font-size="11.5">The eight jobs above: access, visibility, build, delivery, policy, publishing, cross-cluster, data.</text>
+<rect x="20" y="114" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="134" fill="currentColor" font-weight="700">Kubernetes</text><text x="38" y="149" fill="currentColor" fill-opacity=".62" font-size="11.5">The standard release, with networking and storage in place.</text>
+<rect x="20" y="166" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="186" fill="currentColor" font-weight="700">Operating system</text><text x="38" y="201" fill="currentColor" fill-opacity=".62" font-size="11.5">Built only for Kubernetes — no SSH, upgraded as a whole.</text>
+<rect x="20" y="218" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="238" fill="currentColor" font-weight="700">Servers</text><text x="38" y="253" fill="currentColor" fill-opacity=".62" font-size="11.5">Yours, or dedicated machines in a European cloud.</text>
+</g>
+</svg>
 
 The test that matters is **replaceability**. If four of those five layers are open source and standard, then changing supplier means changing one layer, not rebuilding the estate. Ask every bidder, in writing:
 
@@ -260,20 +323,15 @@ Take this into the meeting.
 
 ## Talking to us
 
-You can use everything above without speaking to us, and we would rather you did that than bought something that does not fit. If it is useful to test a draft requirement set against a supplier who will answer plainly, we are happy to be that supplier.
+Everything above is usable without us, and we would rather you used it than bought something that does not fit.
 
-What we will do free of charge, with no expectation of a procurement:
-
-- **Read a draft specification** and tell you which requirements will narrow your field by accident, and which ones no supplier can answer as written.
-- **Answer an RFI** in writing, in the format you send it.
-- **Sit in a market dialogue** with your architects, and put our answers in writing afterwards so they are on the record.
+If it helps to test a draft against someone who will answer plainly, we will read a requirement set and say which requirements narrow your field by accident, or answer an RFI in writing in whatever format you send it. No charge, and no expectation attached.
 
 > **W3T AB**  
 > Kubernetes, DevOps and platform engineering · Sweden
 >
 > **Email** [info@w3t.se](mailto:info@w3t.se)  
 > **Web** [w3t.se](https://w3t.se) · **Book a call** [w3t.se/book](https://w3t.se/book)  
-> **LinkedIn** [linkedin.com/company/80320606](https://www.linkedin.com/company/80320606)  
-> **Our platform** [w8s.cloud](https://w8s.cloud) — free to try on two clusters
+> **LinkedIn** [linkedin.com/company/80320606](https://www.linkedin.com/company/80320606)
 
 If you are comparing us with others, the three questions in section 5 are the ones we would want to be asked. Ask them of us too.
