@@ -416,3 +416,17 @@ footer a:hover { color: var(--accent); }
   .lang-opts { width: 100%; }
   .lang-opt { flex: 1; min-width: 0; padding: 9px 10px; }
 }
+
+/* --- Guide cards ----------------------------------------------------------
+   One card per guide, not one per language, with the languages offered as
+   the same control the webinar uses. The card is an <article>, so the hover
+   lift belongs to the title link rather than to the whole box. */
+.guide-card:hover { border-color: var(--line); transform: none; }
+.guide-card h2 a { color: inherit; text-decoration: none; }
+.guide-card h2 a:hover { color: var(--accent); }
+.guide-langs { margin-top: 8px; align-self: flex-start; }
+.guide-langs .lang-opt { min-width: 116px; }
+
+@media (max-width: 420px) {
+  .guide-langs { width: 100%; }
+}

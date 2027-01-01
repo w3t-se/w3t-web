@@ -31,21 +31,47 @@
   #jsx [:svg {:viewBox "0 0 14 14" :fill "none" :stroke "currentColor" :stroke-width "1.6" :aria-hidden "true"}
         [:path {:d "M7 1v8M3.5 6L7 9.5 10.5 6M2 12h10"}]])
 
+(defn- versions-of
+  "A guide and its translations, English first. Guides name each other
+   with :alt, so a pair is found from that rather than from position."
+  [g]
+  (let [alt (some (fn [x] (when (= (:slug x) (:alt g)) x)) guides)]
+    (if alt [g alt] [g])))
+
+(def ^:private leads
+  "One entry per guide rather than one per language, so the list shows a
+   guide once. The English one leads, because the rest of the site is
+   English; if a guide has no English version its own entry leads."
+  (let [alts (set (keep (fn [g] (when (= "en" (:lang g)) (:alt g))) guides))]
+    (filterv (fn [g] (not (contains? alts (:slug g)))) guides)))
+
+(defn- pages-label [g]
+  (str (:pages g) (if (= "sv" (:lang g)) " sidor" " pages")))
+
 (defn GuideIndex []
   #jsx [:section {:class "band blog"}
         [:div {:class "wrap"}
          [:div {:class "center"}
           [:span {:class "pill"} "Guides"]
           [:h1 {:class "page-title"} "Guides worth keeping"]
-          [:p {:class "lead"} "Practical, vendor-neutral writing for people who have to buy, specify or run a platform. Free to read, free to copy."]]
+          [:p {:class "lead"} "Practical writing for people who have to buy, specify or run a platform. Free to read, free to copy."]]
          [:div {:class "posts"}
           (mapv (fn [g]
-                  #jsx [A {:class "post-card" :href (str "/guides/" (:slug g))}
-                        [:span {:class "who"} (:tag g) " · " (:langName g) " · " (:pages g) " pages"]
-                        [:h2 {} (:title g)]
-                        [:p {} (:summary g)]
-                        [:span {:class "more"} "Read it →"]])
-                guides)]]])
+                  (let [vs (versions-of g)]
+                    ;; An article, not a link: the card holds one link per
+                    ;; language, and a link inside a link is invalid and
+                    ;; breaks the inner one.
+                    #jsx [:article {:class "post-card guide-card"}
+                          [:span {:class "who"} (:tag g)]
+                          [:h2 {} [A {:href (str "/guides/" (:slug g))} (:title g)]]
+                          [:p {} (:summary g)]
+                          [:div {:class "lang-opts guide-langs"}
+                           (mapv (fn [x]
+                                   #jsx [A {:class "lang-opt" :href (str "/guides/" (:slug x))}
+                                         [:span {:class "lang-opt-name"} (:langName x)]
+                                         [:span {:class "lang-opt-date"} (pages-label x)]])
+                                 vs)]]))
+                leads)]]])
 
 (defn- GuideBody [{:keys [g]}]
   (let [[html] (createResource (fn [] (:slug g)) fetch-guide)]
