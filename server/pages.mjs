@@ -111,6 +111,15 @@ export function guideArticle(guide, siteUrl) {
   };
 }
 
+/**
+ * The file name of a path's share card: / -> home, /webinar/en -> webinar-en.
+ * scripts/build-share-cards.mjs writes these, walking the same pages() map,
+ * so every page has one. pages.test.mjs checks that none is missing.
+ */
+export function cardName(path) {
+  return path === '/' ? 'home' : path.replace(/^\//, '').replace(/\/$/, '').replace(/\//g, '-');
+}
+
 /** The page's language for Open Graph. Swedish where the content is
  *  Swedish; the rest of the site is English. */
 function ogLocale(page) {
@@ -135,7 +144,12 @@ export function headFor(path, { siteUrl, webinars, posts = [], guides = [] }) {
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:title" content="${escapeHtml(page.title)}">`,
     `<meta property="og:description" content="${escapeHtml(page.description)}">`,
-    `<meta name="twitter:card" content="summary">`,
+    // Without an image a shared link is a bare line of text in the feed.
+    `<meta property="og:image" content="${siteUrl}/share/${cardName(path)}.png">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:alt" content="${escapeHtml(page.title)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
   ];
   if (path === '/') tags.push(jsonLd(organization(siteUrl)));
   if (page.post) tags.push(jsonLd(blogPosting(page.post, siteUrl)));

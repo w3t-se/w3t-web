@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { assetHeaders, headFor, renderPage, robotsTxt, sitemapXml, webinarEvent } from './pages.mjs';
+import { assetHeaders, cardName, headFor, pages, renderPage, robotsTxt, sitemapXml, webinarEvent } from './pages.mjs';
 
 const webinars = JSON.parse(fs.readFileSync(new URL('../webinar.json', import.meta.url), 'utf8'));
 const webinar = webinars[0];
@@ -101,4 +101,27 @@ test('the favicon is served as an icon, which mrmime does not know', () => {
   // without this the favicon goes out with no Content-Type at all.
   assert.equal(assetHeaders('/favicon.ico')['Content-Type'], 'image/x-icon');
   assert.equal(assetHeaders('/images/w3t.png')['Content-Type'], undefined);
+});
+
+test('every page carries a share card, so a shared link is never bare text', () => {
+  const posts = JSON.parse(fs.readFileSync(new URL('../resources/public/blogs/index.json', import.meta.url), 'utf8'));
+  const guides = JSON.parse(fs.readFileSync(new URL('../resources/public/guides/index.json', import.meta.url), 'utf8'));
+  const missing = Object.keys(pages(webinars, posts, guides)).filter(
+    (p) => !fs.existsSync(new URL(`../resources/public/share/${cardName(p)}.png`, import.meta.url)),
+  );
+  assert.deepEqual(missing, [], `no share card for: ${missing.join(', ')} — run: npm run cards`);
+});
+
+test('a path becomes its card name', () => {
+  assert.equal(cardName('/'), 'home');
+  assert.equal(cardName('/webinar'), 'webinar');
+  assert.equal(cardName('/webinar/en'), 'webinar-en');
+  assert.equal(cardName('/blog/w8s-cloud'), 'blog-w8s-cloud');
+});
+
+test('the head points at that card, large enough for a feed card', () => {
+  const { head } = headFor('/webinar/en', { siteUrl: 'https://w3t.se', webinars });
+  assert.match(head, /<meta property="og:image" content="https:\/\/w3t\.se\/share\/webinar-en\.png">/);
+  assert.match(head, /<meta property="og:image:width" content="1200">/);
+  assert.match(head, /<meta name="twitter:card" content="summary_large_image">/);
 });
