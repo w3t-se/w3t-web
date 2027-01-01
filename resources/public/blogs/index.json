@@ -3,7 +3,7 @@
     "slug": "w8s-cloud",
     "date": "2026-12-23",
     "tag": "Product",
-    "title": "w8s.cloud: one control plane for the Kubernetes clusters you already run",
+    "title": "w8s.cloud: one Mission Control for the Kubernetes clusters you already run",
     "summary": "One Helm command per cluster, standard HTTPRoutes as public hostnames, Services across clusters and builds in your own cluster. No VPN, no open ports, no cloud credentials."
   },
   {

@@ -198,7 +198,7 @@
           [:span {:class "pill"} "Our product"]
           [:a {:class "w8s-lockup" :href "https://w8s.cloud" :target "_blank" :rel "noopener"}
            [W8sLogo]]
-          [:h2 {} "One control plane for all your clusters"]
+          [:h2 {} "One Mission Control for all your clusters"]
           [:p {:class "lead"} "Most teams we work with don't have one Kubernetes cluster. w8s.cloud connects the ones you already run — with no VPN, no open ports and no cloud credentials handed over."]]
          [:figure {:class "panel w8s-panel"}
           [:figcaption {} "connect a cluster"]
@@ -229,7 +229,7 @@
    {:who "Open source" :title "Sqeave"
     :body "Our SolidJS and squint-cljs framework. This site is built with it."
     :href "/blog/sqeave"}
-   {:who "w8s.cloud" :title "One control plane for all your clusters"
+   {:who "w8s.cloud" :title "One Mission Control for all your clusters"
     :body "Our product: connect the Kubernetes clusters you already run, publish routes and build in your own cluster."
     :href "/blog/w8s-cloud"}
    {:who "Blog" :title "All posts"

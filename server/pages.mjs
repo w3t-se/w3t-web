@@ -121,6 +121,42 @@ export function guideArticle(guide, siteUrl) {
   };
 }
 
+// The pages that are not a post, a guide or a webinar. Their og:title and
+// og:description are written for search results, where the site name has to
+// be repeated and the description carries everything; on a card the logo is
+// already there, so the same words are split into a headline and a line
+// under it instead of being shown twice.
+const FIXED = {
+  '/': { kicker: 'Kubernetes · DevOps · Operations',
+         title: 'Your Kubernetes, DevOps and operations partner',
+         sub: 'Bare metal Kubernetes, VMware exits and platform engineering. In Sweden.' },
+  '/book': { kicker: 'Contact', title: 'Book a call',
+             sub: 'Thirty minutes on Kubernetes, VMware exits or platform engineering.' },
+  '/blog': { kicker: 'Blog', title: 'Case studies, products and notes',
+             sub: 'Kubernetes, OpenShift, platform engineering and w8s.cloud.' },
+  '/guides': { kicker: 'Guides', title: 'For the people who buy, specify and run Kubernetes',
+               sub: 'Vendor-neutral guides from W3T.' },
+};
+
+/** The kicker, the headline and the line under it, per kind of page. */
+export function cardCopy(p, page) {
+  const title = page.title.replace(/^W3T\s*\|\s*/, '').replace(/\s*\|\s*W3T(\s+blog)?$/, '');
+  if (page.webinar) {
+    const w = page.webinar;
+    // The year is worth the room on an event card: these run into next year.
+    const when = w.start
+      ? new Date(w.start).toLocaleString(w.locale, {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Stockholm',
+        })
+      : w.ui.tbd;
+    return { kicker: w.ui.pill, title, sub: `${when} · ${w.ui.tz}` };
+  }
+  if (page.guide) return { kicker: page.guide.tag || 'Guide', title, sub: page.guide.subtitle || '' };
+  if (page.post) return { kicker: 'Blog', title, sub: page.post.summary || '' };
+  return FIXED[p] || { kicker: 'W3T', title, sub: page.description || '' };
+}
+
 /**
  * The file name of a path's share card: / -> home, /webinar/en -> webinar-en.
  * scripts/build-share-cards.mjs writes these, walking the same pages() map,

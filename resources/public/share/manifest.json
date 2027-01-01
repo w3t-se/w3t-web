@@ -1,0 +1,72 @@
+{
+  "/": {
+    "kicker": "Kubernetes · DevOps · Operations",
+    "title": "Your Kubernetes, DevOps and operations partner",
+    "sub": "Bare metal Kubernetes, VMware exits and platform engineering. In Sweden."
+  },
+  "/webinar": {
+    "kicker": "Webbinarium",
+    "title": "Kubernetes i svensk molntjänst eller på egna servrar",
+    "sub": "torsdag 21 januari 2027 kl. 16:30 · svensk tid"
+  },
+  "/webinar/en": {
+    "kicker": "Webinar",
+    "title": "Kubernetes in a Swedish cloud or on your own servers",
+    "sub": "Thursday, 28 January 2027 at 16:30 · Stockholm time"
+  },
+  "/book": {
+    "kicker": "Contact",
+    "title": "Book a call",
+    "sub": "Thirty minutes on Kubernetes, VMware exits or platform engineering."
+  },
+  "/blog": {
+    "kicker": "Blog",
+    "title": "Case studies, products and notes",
+    "sub": "Kubernetes, OpenShift, platform engineering and w8s.cloud."
+  },
+  "/guides": {
+    "kicker": "Guides",
+    "title": "For the people who buy, specify and run Kubernetes",
+    "sub": "Vendor-neutral guides from W3T."
+  },
+  "/blog/w8s-cloud": {
+    "kicker": "Blog",
+    "title": "w8s.cloud: one Mission Control for the Kubernetes clusters you already run",
+    "sub": "One Helm command per cluster, standard HTTPRoutes as public hostnames, Services across clusters and builds in your own cluster. No VPN, no open ports, no cloud credentials."
+  },
+  "/blog/sqeave": {
+    "kicker": "Blog",
+    "title": "Introducing Sqeave, a squint-cljs framework for SolidJS",
+    "sub": "Sqeave combines ClojureScript, through squint-cljs, with SolidJS's fine-grained reactivity. This website is built with it."
+  },
+  "/blog/ethcc7": {
+    "kicker": "Blog",
+    "title": "Going to Brussels for EthCC[7]",
+    "sub": "The Ethereum community is still going strong, this year in Brussels."
+  },
+  "/blog/lf": {
+    "kicker": "Blog",
+    "title": "Packaging one of Sweden's most used insurance platforms to run on OpenShift",
+    "sub": "Containerizing Lumera for a large insurance company to speed up test automation and environment management."
+  },
+  "/blog/agronod": {
+    "kicker": "Blog",
+    "title": "Migrating an OpenShift platform from Azure to a Swedish cloud",
+    "sub": "Moving a client's OpenShift platform so that all data and operations stay within Sweden."
+  },
+  "/blog/primekey": {
+    "kicker": "Blog",
+    "title": "A release automation flow for a public key infrastructure company",
+    "sub": "Our client, a leader in PKI products for almost two decades, was ready to modernize their development practices with a focus on automation. We proposed advancing their adoption of Kubernetes to improve their release automation flow."
+  },
+  "/guides/procuring-kubernetes": {
+    "kicker": "Guide",
+    "title": "Procuring a Kubernetes platform",
+    "sub": "How to scope, specify and evaluate a container platform with observability, delivery and middleware — without writing a requirement only your incumbent can meet."
+  },
+  "/guides/upphandla-kubernetes": {
+    "kicker": "Guide",
+    "title": "Att upphandla en Kubernetes-plattform",
+    "sub": "Hur ni avgränsar, kravställer och utvärderar en containerplattform med observerbarhet, leverans och middleware — utan att skriva ett krav som bara er nuvarande leverantör kan möta."
+  }
+}

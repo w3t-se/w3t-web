@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { assetHeaders, cardName, headFor, pages, renderPage, robotsTxt, sitemapXml, webinarEvent } from './pages.mjs';
+import { assetHeaders, cardCopy, cardName, headFor, pages, renderPage, robotsTxt, sitemapXml, webinarEvent } from './pages.mjs';
 
 const webinars = JSON.parse(fs.readFileSync(new URL('../webinar.json', import.meta.url), 'utf8'));
 const webinar = webinars[0];
@@ -101,6 +101,18 @@ test('the favicon is served as an icon, which mrmime does not know', () => {
   // without this the favicon goes out with no Content-Type at all.
   assert.equal(assetHeaders('/favicon.ico')['Content-Type'], 'image/x-icon');
   assert.equal(assetHeaders('/images/w3t.png')['Content-Type'], undefined);
+});
+
+test('each card says what its page says now, not what it said when drawn', () => {
+  // The card is a picture: nothing at build time notices when the title it
+  // was drawn from changes, so the copy each was rendered from is recorded.
+  const posts = JSON.parse(fs.readFileSync(new URL('../resources/public/blogs/index.json', import.meta.url), 'utf8'));
+  const guides = JSON.parse(fs.readFileSync(new URL('../resources/public/guides/index.json', import.meta.url), 'utf8'));
+  const drawn = JSON.parse(fs.readFileSync(new URL('../resources/public/share/manifest.json', import.meta.url), 'utf8'));
+  const stale = Object.entries(pages(webinars, posts, guides))
+    .filter(([p, def]) => JSON.stringify(drawn[p]) !== JSON.stringify(cardCopy(p, def)))
+    .map(([p]) => p);
+  assert.deepEqual(stale, [], `share card copy is out of date for: ${stale.join(', ')} — run: npm run cards`);
 });
 
 test('every page carries a share card, so a shared link is never bare text', () => {

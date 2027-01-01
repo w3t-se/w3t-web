@@ -1,6 +1,6 @@
 Most companies we work with don't have one Kubernetes cluster. They have a production cluster in one place, a test cluster somewhere else, an OpenShift platform on premises and maybe a k3s box at a site. Each of them needs a way in for traffic, a way to reach the others, and a way to build and deploy. That usually means a VPN, open ports, load balancers per cloud and cloud credentials handed to some tool.
 
-[w8s.cloud](https://w8s.cloud) is what we built to stop doing that by hand. It connects the clusters you already run to one control plane.
+[w8s.cloud](https://w8s.cloud) is what we built to stop doing that by hand. It gives the clusters you already run one Mission Control: each keeps its own Kubernetes control plane, exactly as it is, and an agent you install adds routing, cross-cluster Services and builds on top. Nothing is merged and nothing is taken over.
 
 ## One Helm command per cluster
 
