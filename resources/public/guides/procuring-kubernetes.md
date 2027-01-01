@@ -46,9 +46,9 @@ None of those are Kubernetes questions. They are **platform** questions, and eve
 > **The dashboard test**
 > Count the separate web interfaces your team signs into on an ordinary Tuesday. Count the ones that have their own user accounts. Then ask which of them anybody would notice was broken at the weekend. That number is your actual platform, and it is almost never in the procurement document.
 
-## 3. The seven jobs nobody specified
+## 3. The eight jobs nobody specified
 
-Strip away the product names and a platform team is doing seven jobs. Each has excellent open-source answers, listed here so you can weigh assembling it yourself against buying it assembled.
+Strip away the product names and a platform team is doing eight jobs. Each has excellent open-source answers, listed here so you can weigh assembling it yourself against buying it assembled.
 
 | The job | What you end up running | The real cost |
 | --- | --- | --- |
@@ -59,18 +59,61 @@ Strip away the product names and a platform team is doing seven jobs. Each has e
 | **Keeping it safe** — image scanning and policy enforcement | Trivy, Falco, Kyverno or OPA Gatekeeper | Findings that need someone to read them |
 | **Publishing** — a hostname, TLS and load balancing for a service | Gateway API, cert-manager, ExternalDNS, MetalLB | Certificate expiry at the worst moment |
 | **Joining clusters** — services that reach across clusters without one flat network | Cilium Cluster Mesh, Submariner or Istio | The one that gets postponed forever |
+| **Keeping the data** — storage for stateful workloads, and backups that actually restore | Rook/Ceph or Longhorn, Velero | The restore nobody has tested |
 
-Add backup and restore (Velero), storage (Rook or Longhorn), and virtual machines if you are migrating them (KubeVirt), and the shape is clear.
+Add virtual machines if you are migrating them (KubeVirt), and the shape is clear.
 
 Every component above is free to download. **None of them is free to run.** The cost is not the licence; it is the integration, the upgrade treadmill across a dozen independent release cadences, and the fact that each one is somebody's Sunday.
 
 So the useful procurement question is not *"which ingress controller?"*. It is:
 
-> **Which of these seven jobs are we keeping, and which are we buying — and from how many different suppliers?**
+> **Which of these eight jobs are we keeping, and which are we buying — and from how many different suppliers?**
 
 That question has a budget attached. *"Which ingress controller"* does not.
 
-## 4. Five open layers, one number to call
+## 4. The decision that decides everything else
+
+If you take one thing from this guide, take this. Before the category, before the requirements, before any supplier sees a document, answer **two separate questions**:
+
+1. **Where does the platform run?**
+2. **How much of it do you want to run yourselves?**
+
+Almost everyone collapses these into one. The assumption is that *cloud* means somebody else operates it and *on premises* means you do. Neither is true, and believing it is how organisations end up buying an operating model they did not choose.
+
+### Where it runs
+
+| Option | What it is for |
+| --- | --- |
+| **Your own servers** — your datacentre or colocation | Control, predictable cost, data that never leaves your walls |
+| **Your existing virtualisation** | Reusing what you have; often a staging post during a VMware exit |
+| **Dedicated machines in a European cloud** | No hardware to buy, and a jurisdiction you can name in a contract |
+| **A hyperscaler** | Convenience and elasticity, with a jurisdiction question you will have to answer anyway |
+
+### How much you run
+
+| Level | The supplier provides | You provide | Woken at 03:00 |
+| --- | --- | --- | --- |
+| **1 · Subscription** | Software, updates, security fixes, support, documentation | All operation | You |
+| **2 · Deploy and hand over** | The above, plus installation, integration with your identity, network and storage, and training your team | Operation, from handover onwards | You |
+| **3 · Co-managed** | The above, plus upgrades and patching of the platform layer | Your applications | Shared — define it per layer |
+| **4 · Fully operated** | The above, plus running the platform and responding to its incidents | Your applications | Supplier |
+
+**These two axes are independent.** Level 1 on your own hardware, level 4 in a European cloud, level 2 on a hyperscaler — all of them are ordinary, and any combination is purchasable. A supplier who implies otherwise is describing their own product, not your options.
+
+> **Write this sentence before anything else**
+> *"We want level 2, on dedicated machines in a European cloud, moving to level 1 once our team is trained."*
+>
+> That one sentence settles the CPV category, the requirement set, the evaluation weights and the shape of the contract. Without it, four bidders answer four different questions and no scoring model can compare them fairly.
+
+The level you choose also sets how hard it is to leave. Level 1 and 2 keep the knowledge inside your organisation, so exit is mostly commercial. Level 4 moves the knowledge to the supplier, which is a legitimate choice — but price the exit at the start, not in year three. See section 10.
+
+### Where we sit, since you will ask
+
+We sell mostly **level 1 and level 2**, and the part we take most seriously is the handover. The measure we hold ourselves to is whether your own operations team can run the platform without us — if they cannot, we have mis-sold it, regardless of how well it is running on the day we leave.
+
+We will do level 3 and 4 where it genuinely suits you. We will also ask you first whether you would rather own it, because for most organisations with an operations team already, the answer turns out to be yes.
+
+## 5. Five open layers, one number to call
 
 A platform that can be bought and left behind looks like this, bottom to top:
 
@@ -90,7 +133,7 @@ The test that matters is **replaceability**. If four of those five layers are op
 
 A supplier who is comfortable being replaceable will answer these quickly. That is itself a useful signal.
 
-## 5. Decide the split before you write requirements
+## 6. Decide the split before you write requirements
 
 For each job, exactly one party must own it. Write the answer down **before** writing requirements. "Shared responsibility" without a line-by-line split is the most reliable source of post-award dispute in platform contracts.
 
@@ -108,9 +151,9 @@ For each job, exactly one party must own it. Write the answer down **before** wr
 > **The 03:00 test**
 > For every row, ask: at three in the morning on a Sunday, who is woken up, and what are they contractually required to do? If the specification cannot answer that for a row, that row is not yet specified.
 
-Four more decisions belong at this stage: **where the platform runs** (your servers, your virtualisation, a European cloud, or a hyperscaler); **where the management plane runs** (the supplier's, dedicated to you in your jurisdiction, or your own datacentre); **what leaves your network**, and to whom; and **what happens on exit** — see section 9.
+Section 4 has already set most of this: the level you chose decides who owns the majority of these rows. What remains is **where the management plane runs** (the supplier's, dedicated to you in your jurisdiction, or your own datacentre), **what leaves your network** and to whom, and **what happens on exit** — see section 10.
 
-## 6. Requirements that discriminate
+## 7. Requirements that discriminate
 
 A requirement that every bidder can answer "yes" to does not help you choose. These do.
 
@@ -125,7 +168,7 @@ Requirements worth stating explicitly, because they are usually assumed and freq
 - Upgrades of the platform layer are **decoupled** from upgrades of Kubernetes itself.
 - Components are open source, or the source is escrowed — state which, per component.
 
-## 7. Procurement routes in Sweden
+## 8. Procurement routes in Sweden
 
 Orientation only. Confirm thresholds and procedure with Upphandlingsmyndigheten or your legal function before relying on anything here — figures and interpretation change.
 
@@ -157,7 +200,7 @@ Where equal treatment is judged to have been breached, the authority *may*, but 
 > **Why dialogue matters here specifically**
 > The classification problem in section 1 is almost always created during preparation, by inheriting a previous specification. An RFI costs a few hours and is the cheapest insurance available against writing a requirement set your market cannot answer.
 
-## 8. Evaluating what comes back
+## 9. Evaluating what comes back
 
 Three questions separate a real answer from a brochure.
 
@@ -167,7 +210,7 @@ Three questions separate a real answer from a brochure.
 
 **Price the three-year total, not the licence.** Licence or subscription, implementation, migration, the internal time still required, and the exit. A cheap subscription attached to a job your team still does is not cheap.
 
-## 9. Exit and continuity
+## 10. Exit and continuity
 
 Ask before signing, not in year three:
 
@@ -182,9 +225,15 @@ A supplier whose answer is *"everything keeps running, you lose the control laye
 
 Take this into the meeting.
 
+**Before anything else — the two axes**
+- [ ] Where it runs decided: own servers · own virtualisation · European cloud · hyperscaler
+- [ ] Level decided: 1 subscription · 2 deploy and hand over · 3 co-managed · 4 fully operated
+- [ ] The sentence written down, and agreed with the people who will actually operate it
+- [ ] If the level changes over time, the path and its trigger written into the contract
+
 **Scope and ownership**
 - [ ] Classified as services (72xxx), products (48xxx), or both — and agreed with procurement
-- [ ] Each of the seven jobs assigned to exactly one owner
+- [ ] Each of the eight jobs assigned to exactly one owner
 - [ ] The 03:00 test answered for every row
 - [ ] Where the platform runs, and where its management plane runs, both decided
 
@@ -227,4 +276,4 @@ What we will do free of charge, with no expectation of a procurement:
 > **LinkedIn** [linkedin.com/company/80320606](https://www.linkedin.com/company/80320606)  
 > **Our platform** [w8s.cloud](https://w8s.cloud) — free to try on two clusters
 
-If you are comparing us with others, the three questions in section 4 are the ones we would want to be asked. Ask them of us too.
+If you are comparing us with others, the three questions in section 5 are the ones we would want to be asked. Ask them of us too.

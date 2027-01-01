@@ -67,6 +67,6 @@
   "/guides/upphandla-kubernetes": {
     "kicker": "Guide",
     "title": "Att upphandla en Kubernetes-plattform",
-    "sub": "Hur ni avgränsar, kravställer och utvärderar en containerplattform med observerbarhet, leverans och middleware — utan att skriva ett krav som bara er nuvarande leverantör kan möta."
+    "sub": "Hur ni klassar köpet, bestämmer vad ni faktiskt köper och skriver krav som skiljer leverantörer åt — utan att kravställa den del som redan är löst."
   }
 }
