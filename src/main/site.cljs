@@ -286,7 +286,7 @@
          [:p {:class "contact-lines"}
           [:a {:href (str "mailto:" config/email)} config/email]]]])
 
-(def ^:private linkedin "https://www.linkedin.com/company/80320606")
+(def ^:private linkedin "https://www.linkedin.com/company/w3t")
 
 (defn Footer
   "The year is read from the clock rather than written in: the footer said

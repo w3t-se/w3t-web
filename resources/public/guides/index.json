@@ -8,7 +8,7 @@
     "tag": "Guide",
     "title": "Procuring a Kubernetes platform",
     "subtitle": "How to classify the purchase, decide what you are actually buying, and write requirements that tell suppliers apart — without specifying the part that is already solved.",
-    "summary": "The decision that shapes everything else: where the platform runs, and how much of it you run yourselves. Plus the eight jobs a platform team is quietly carrying, the open-source components behind each, Swedish procurement routes and a one-page checklist.",
+    "summary": "The decision that shapes everything else: where the platform runs, and how much of it you run yourselves. Plus the nine jobs behind a platform — the cluster's own lifecycle and the eight on top — the open-source components behind each, Swedish procurement routes and a one-page checklist.",
     "pages": 16
   },
   {
@@ -20,7 +20,7 @@
     "tag": "Guide",
     "title": "Att upphandla en Kubernetes-plattform",
     "subtitle": "Hur ni klassar köpet, bestämmer vad ni faktiskt köper och skriver krav som skiljer leverantörer åt — utan att kravställa den del som redan är löst.",
-    "summary": "Beslutet som avgör allt annat: var plattformen körs, och hur mycket av den ni driver själva. Plus de åtta uppgifter ett plattformsteam bär i tysthet, komponenterna i öppen källkod bakom var och en, upphandlingsvägar i Sverige och en checklista på en sida.",
+    "summary": "Beslutet som avgör allt annat: var plattformen körs, och hur mycket av den ni driver själva. Plus de nio uppgifterna bakom en plattform — klustrets egen livscykel och de åtta ovanpå — komponenterna i öppen källkod bakom var och en, upphandlingsvägar i Sverige och en checklista på en sida.",
     "pages": 16
   }
 ]

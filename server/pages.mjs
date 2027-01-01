@@ -50,7 +50,7 @@ const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj
 // Where else this company is, for search engines and for LinkedIn itself.
 // Kept in step by hand with the footer's link in src/main/site.cljs.
 export const SAME_AS = [
-  'https://www.linkedin.com/company/80320606',
+  'https://www.linkedin.com/company/w3t',
   'https://github.com/w3t-se',
 ];
 

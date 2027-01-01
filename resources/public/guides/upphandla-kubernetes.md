@@ -27,13 +27,15 @@ De flesta plattformsköp är ärligt talat **båda**: en prenumeration (48xxx) p
 > **Om ni lämnar VMware**
 > En containerplattform är inte en rak ersättare för en hypervisor, men ni behöver inte bygga om allt först: Kubernetes kan köra virtuella maskiner bredvid containrarna, så ni kan flytta en VM i taget. Beskriv ändå behovet som en applikationsplattform som också kör VM — inte som en ny hypervisor. Gör ni verkligen båda sakerna: kör två avgränsningar med två kravspecifikationer. Slår ni ihop dem får ni ett dokument som ingen av leverantörstyperna kan besvara.
 
-## 2. Kubernetes är den lätta biten
+## 2. Klustret är den första frågan, inte den enda
 
-Det här är vad ingen skriver i kravspecifikationen: **klustret är inte det svåra.**
+Att **skapa** ett Kubernetes-kluster är ett löst problem. Att **driva** ett är det inte, och glappet mellan de två meningarna är där plattformsupphandlingar går fel.
 
-En kompetent ingenjör sätter upp ett standardenligt Kubernetes-kluster på en eftermiddag. Distributionerna är mogna, installationerna fungerar, och resultatet är genuint tråkigt — vilket är det finaste omdöme som finns inom infrastruktur. Handlar er kravspecifikation mest om klustret kravställer ni den del som redan är löst.
+Kubernetes släpper ungefär tre delversioner om året med omkring fjorton månaders patchstöd, så uppgradering är löpande arbete snarare än ett projekt. Lägg till certifikatsrotation, nodernas livscykel, patchning av operativsystemet, kapacitetsplanering och den enstaka versionsspridning som råkar ta sönder något längre upp. Inget av det är exotiskt. Allt av det är någons jobb, varje månad, i all oändlighet.
 
-Det svåra börjar morgonen därpå, när någon ställer en rimlig fråga:
+Det jobbet är värt att köpa, och det köps precis som allt annat i den här guiden: på en nivå ni väljer. En prenumeration som håller klustret och operativsystemet under det aktuella. Ett uppdrag som installerar, integrerar och lämnar över. Ett kluster någon annan driver helt och hållet. Avsnitt 4 handlar om det valet, och det gäller här först — före varje fråga om vad som körs ovanpå.
+
+Sedan, morgonen efter att klustret rullar fint, ställer någon en rimlig fråga:
 
 - Hur loggar en utvecklare in i testklustret utan VPN?
 - Var tittar jag när det är segt — och är det samma ställe för alla fyra klustren?
@@ -41,17 +43,20 @@ Det svåra börjar morgonen därpå, när någon ställer en rimlig fråga:
 - Den här tjänsten i kluster A behöver databasen i kluster B. Hur nu?
 - Vem skannar de här avbilderna, och vem läser resultatet?
 
-Inget av det är Kubernetes-frågor. Det är **plattformsfrågor**, och var och en av dem besvaras av en komponent som ni installerar ovanpå, konfigurerar, integrerar, uppgraderar och till slut blir uppringd om.
+Ett friskt kluster besvarar inget av det. Det är **plattformsfrågor**, och var och en besvaras av ytterligare en komponent som ni installerar ovanpå, konfigurerar, integrerar, uppgraderar och till slut blir uppringd om.
+
+Det finns alltså två saker att kravställa, inte en: **klustret och dess livscykel**, och **plattformen som står på det**. En kravspecifikation som bara täcker det första lämnar den större halvan åt slumpen. En som bara täcker det andra förutsätter i tysthet att klustret sköter sig självt.
 
 > **Instrumentpanelstestet**
 > Räkna de separata webbgränssnitt ert team loggar in i en vanlig tisdag. Räkna hur många av dem som har egna användarkonton. Fråga sedan vilka av dem någon skulle märka var trasiga på en helg. Den siffran är er faktiska plattform, och den står nästan aldrig i upphandlingsdokumentet.
 
-## 3. De åtta uppgifterna ingen kravställde
+## 3. De nio uppgifterna bakom en plattform
 
-Skala bort produktnamnen och ett plattformsteam utför åtta uppgifter. Varje uppgift har utmärkta svar i öppen källkod, listade här så att ni kan väga att bygga själva mot att köpa färdigt.
+Skala bort produktnamnen och ett plattformsteam utför nio uppgifter. Bara den första brukar dyka upp i en kravspecifikation. Varje uppgift har utmärkta svar i öppen källkod, listade här så att ni kan väga att bygga själva mot att köpa färdigt.
 
 | Uppgiften | Det ni slutar med att köra | Den verkliga kostnaden |
 | --- | --- | --- |
+| **Hålla klustret aktuellt** — Kubernetes självt, och operativsystemet under det | Talos Linux eller annat Kubernetes-only OS, kubeadm eller en distribution, Cluster API | Tre släpp om året, i all oändlighet |
 | **Släppa in folk** — åtkomst till alla kluster med er egen SSO, utan VPN | Keycloak eller Dex, en identitetsmedveten proxy, certifikatshantering | Varje nytt kluster och varje avslutad anställning |
 | **Se vad som händer** — mätvärden, loggar och skal, i alla kluster | Prometheus, Grafana, Loki, Headlamp eller k9s | Lagringstillväxt, och instrumentpaneler ingen äger |
 | **Bygga** — CI som körs i era egna kluster | Tekton, Jenkins eller Argo Workflows, plus ett register som Harbor | Byggkapacitet och uppgraderingshelger |
@@ -64,9 +69,9 @@ Skala bort produktnamnen och ett plattformsteam utför åtta uppgifter. Varje up
 Lägg till virtuella maskiner om ni migrerar sådana (KubeVirt), så är formen tydlig.
 
 
-<svg viewBox="0 0 760 196" role="img" aria-label="Åtta plattformsuppgifter ovanpå ett Kubernetes-kluster" style="width:100%;height:auto">
+<svg viewBox="0 0 760 196" role="img" aria-label="Nio uppgifter: hålla klustret aktuellt, och åtta plattformsuppgifter ovanpå det" style="width:100%;height:auto">
 <g font-size="12.5" font-family="inherit">
-<text x="25" y="12" fill="#f9a31a" font-weight="700" font-size="11" letter-spacing="1.2">VAD ERT TEAM UNDERHÅLLER</text>
+<text x="25" y="12" fill="#f9a31a" font-weight="700" font-size="11" letter-spacing="1.2">NIO JOBB NÅGON MÅSTE SKÖTA</text>
 <rect x="25" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="39" y="42" fill="currentColor" font-weight="700">Åtkomst</text><text x="39" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">SSO, utan VPN</text>
 <rect x="205" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="219" y="42" fill="currentColor" font-weight="700">Insyn</text><text x="219" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">mätvärden, loggar, skal</text>
 <rect x="385" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="399" y="42" fill="currentColor" font-weight="700">Bygge</text><text x="399" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">CI i era kluster</text>
@@ -75,9 +80,9 @@ Lägg till virtuella maskiner om ni migrerar sådana (KubeVirt), så är formen 
 <rect x="205" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="219" y="98" fill="currentColor" font-weight="700">Publicering</text><text x="219" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">namn, TLS, lastbalans</text>
 <rect x="385" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="399" y="98" fill="currentColor" font-weight="700">Kluster emellan</text><text x="399" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">tjänster mellan dem</text>
 <rect x="565" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="579" y="98" fill="currentColor" font-weight="700">Data</text><text x="579" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">lagring, backup</text>
-<rect x="25" y="140" width="710" height="46" rx="6" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45"/>
-<text x="43" y="162" fill="currentColor" font-weight="700">Kubernetes, och operativsystemet under det</text>
-<text x="43" y="178" fill="currentColor" fill-opacity=".62">Moget, standard och genuint tråkigt — den del som redan är löst</text>
+<rect x="25" y="140" width="710" height="46" rx="6" fill="#f9a31a" fill-opacity=".07" stroke="#f9a31a" stroke-opacity=".65"/>
+<text x="43" y="162" fill="currentColor" font-weight="700">Hålla klustret aktuellt — Kubernetes, och OS:et under det</text>
+<text x="43" y="178" fill="currentColor" fill-opacity=".62">Tre släpp om året, certifikat, noder, patchning — ett jobb i sig</text>
 </g>
 </svg>
 
@@ -85,7 +90,7 @@ Varje komponent ovan är gratis att ladda ner. **Ingen av dem är gratis att dri
 
 Den användbara upphandlingsfrågan är alltså inte *"vilken ingress-controller?"*. Den är:
 
-> **Vilka av dessa åtta uppgifter behåller vi, och vilka köper vi — och från hur många olika leverantörer?**
+> **Vilka av dessa nio uppgifter behåller vi, och vilka köper vi — och från hur många olika leverantörer?**
 
 Den frågan har en budget kopplad till sig. *"Vilken ingress-controller"* har det inte.
 
@@ -172,7 +177,7 @@ En plattform som går att köpa och att lämna ser ut så här, nerifrån och up
 | Lager | Vad det är |
 | --- | --- |
 | **Era appar** | I containrar. De virtuella maskiner som måste finnas kvar körs bredvid. |
-| **Plattformslagret** | De åtta uppgifterna ovan: åtkomst, insyn, bygge, leverans, policy, publicering, kluster emellan, data. |
+| **Plattformslagret** | Åtta av de nio uppgifterna ovan: åtkomst, insyn, bygge, leverans, policy, publicering, kluster emellan, data. |
 | **Kubernetes** | Standardversionen, med nätverk och lagring på plats. |
 | **Operativsystem** | Ett OS enbart för Kubernetes — ingen SSH, hela systemet uppgraderas på en gång — som Talos Linux. |
 | **Servrar** | Era egna, eller dedikerade maskiner i europeisk molntjänst. |
@@ -181,7 +186,7 @@ En plattform som går att köpa och att lämna ser ut så här, nerifrån och up
 <svg viewBox="0 0 760 282" role="img" aria-label="Fem lager, från servrar längst ner till era appar högst upp" style="width:100%;height:auto">
 <g font-size="12.5" font-family="inherit">
 <rect x="20" y="10" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="30" fill="currentColor" font-weight="700">Era appar</text><text x="38" y="45" fill="currentColor" fill-opacity=".62" font-size="11.5">I containrar. De virtuella maskiner som måste finnas kvar körs bredvid.</text>
-<rect x="20" y="62" width="720" height="44" rx="6" fill="#f9a31a" fill-opacity=".07" stroke="#f9a31a" stroke-opacity=".75"/><text x="38" y="82" fill="currentColor" font-weight="700">Plattformslagret</text><text x="38" y="97" fill="currentColor" fill-opacity=".62" font-size="11.5">De åtta uppgifterna ovan: åtkomst, insyn, bygge, leverans, policy, publicering, kluster emellan, data.</text>
+<rect x="20" y="62" width="720" height="44" rx="6" fill="#f9a31a" fill-opacity=".07" stroke="#f9a31a" stroke-opacity=".75"/><text x="38" y="82" fill="currentColor" font-weight="700">Plattformslagret</text><text x="38" y="97" fill="currentColor" fill-opacity=".62" font-size="11.5">Åtta av de nio uppgifterna ovan: åtkomst, insyn, bygge, leverans, policy, publicering, kluster emellan, data.</text>
 <rect x="20" y="114" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="134" fill="currentColor" font-weight="700">Kubernetes</text><text x="38" y="149" fill="currentColor" fill-opacity=".62" font-size="11.5">Standardversionen, med nätverk och lagring på plats.</text>
 <rect x="20" y="166" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="186" fill="currentColor" font-weight="700">Operativsystem</text><text x="38" y="201" fill="currentColor" fill-opacity=".62" font-size="11.5">Byggt enbart för Kubernetes — ingen SSH, uppgraderas i sin helhet.</text>
 <rect x="20" y="218" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="238" fill="currentColor" font-weight="700">Servrar</text><text x="38" y="253" fill="currentColor" fill-opacity=".62" font-size="11.5">Era egna, eller dedikerade maskiner i europeisk molntjänst.</text>
@@ -295,7 +300,7 @@ Ta med den här in i mötet.
 
 **Omfattning och ansvar**
 - [ ] Klassat som tjänster (72xxx), produkter (48xxx) eller båda — och förankrat med upphandling
-- [ ] Var och en av de åtta uppgifterna har exakt en ägare
+- [ ] Var och en av de nio uppgifterna har exakt en ägare
 - [ ] 03:00-testet besvarat för varje rad
 - [ ] Var hanteringsplanet körs är beslutat
 
@@ -326,11 +331,11 @@ Allt ovanstående går att använda utan oss, och vi ser hellre att ni gör det 
 
 Hjälper det att testa ett utkast mot någon som svarar rakt, läser vi en kravlista och säger vilka krav som av misstag smalnar av ert fält, eller besvarar en RFI skriftligen i det format ni skickar den. Utan kostnad, och utan förväntan.
 
-> **W3T AB**  
+> **W3T AB** · org.nr 559324-8452  
 > Kubernetes, DevOps och plattformsteknik · Sverige
 >
 > **E-post** [info@w3t.se](mailto:info@w3t.se)  
 > **Webb** [w3t.se](https://w3t.se) · **Boka ett samtal** [w3t.se/book](https://w3t.se/book)  
-> **LinkedIn** [linkedin.com/company/80320606](https://www.linkedin.com/company/80320606)
+> **LinkedIn** [linkedin.com/company/w3t](https://www.linkedin.com/company/w3t)
 
 Jämför ni oss med andra: de tre frågorna i avsnitt 5 är de vi själva vill bli tillfrågade om. Ställ dem till oss också.

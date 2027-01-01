@@ -27,13 +27,15 @@ Most platform purchases are honestly **both**: a subscription (48xxx) plus imple
 > **If you are leaving VMware**
 > A container platform is not a drop-in hypervisor replacement, but you do not have to rewrite everything first: Kubernetes can run virtual machines alongside containers, so you can move one VM at a time. Describe the need as an application platform that also runs VMs — not as a new hypervisor. If you are genuinely doing both, run two scopes with two specifications. Combining them produces a document neither type of supplier can answer.
 
-## 2. Kubernetes is the easy part
+## 2. The cluster is the first question, not the only one
 
-Here is the thing nobody puts in the requirements document: **the cluster is not the hard bit.**
+**Creating** a Kubernetes cluster is a solved problem. **Running** one is not, and the gap between those two sentences is where platform procurements go wrong.
 
-A competent engineer can stand up a conformant Kubernetes cluster in an afternoon. The distributions are mature, the installers work, and the result is genuinely boring — which is the highest compliment available in infrastructure. If your specification is mostly about the cluster, you are specifying the part that is already solved.
+Kubernetes publishes roughly three minor releases a year with about fourteen months of patch support, so upgrading is continuous work rather than a project. Add certificate rotation, node lifecycle, operating system patching, capacity planning and the occasional version skew that breaks something downstream. None of it is exotic. All of it is somebody's job, every month, indefinitely.
 
-The hard bit starts the morning after, when somebody asks a reasonable question:
+That job is worth buying, and it is bought exactly like everything else in this guide: at a level you choose. A subscription that keeps the cluster and the operating system under it current. An engagement that installs, integrates and hands over. A cluster somebody else operates entirely. Section 4 is about that choice, and it applies here first — before any question about what runs on top.
+
+Then, the morning after the cluster is running well, somebody asks a reasonable question:
 
 - How does a developer log in to the test cluster without a VPN?
 - Where do I look when the thing is slow — and is that the same place for all four clusters?
@@ -41,17 +43,20 @@ The hard bit starts the morning after, when somebody asks a reasonable question:
 - This service in cluster A needs that database in cluster B. Now what?
 - Who is scanning these images, and who reads the results?
 
-None of those are Kubernetes questions. They are **platform** questions, and every one of them is answered by a component you install on top, configure, integrate, upgrade and eventually get paged about.
+A healthy cluster answers none of those. They are **platform** questions, and each one is answered by a further component you install on top, configure, integrate, upgrade and eventually get paged about.
+
+So there are two things to specify, not one: **the cluster and its lifecycle**, and **the platform that sits on it**. A specification covering only the first leaves the larger half to chance. One covering only the second quietly assumes the cluster maintains itself.
 
 > **The dashboard test**
 > Count the separate web interfaces your team signs into on an ordinary Tuesday. Count the ones that have their own user accounts. Then ask which of them anybody would notice was broken at the weekend. That number is your actual platform, and it is almost never in the procurement document.
 
-## 3. The eight jobs nobody specified
+## 3. The nine jobs behind a platform
 
-Strip away the product names and a platform team is doing eight jobs. Each has excellent open-source answers, listed here so you can weigh assembling it yourself against buying it assembled.
+Strip away the product names and a platform team is doing nine jobs. Only the first of them usually appears in a specification. Each has excellent open-source answers, listed here so you can weigh assembling it yourself against buying it assembled.
 
 | The job | What you end up running | The real cost |
 | --- | --- | --- |
+| **Keeping the cluster current** — Kubernetes itself, and the operating system under it | Talos Linux or another Kubernetes-only OS, kubeadm or a distribution, Cluster API | Three releases a year, indefinitely |
 | **Getting people in** — access to every cluster with your own SSO, without a VPN | Keycloak or Dex, an identity-aware proxy, certificate plumbing | Every new cluster and every leaver |
 | **Seeing what is going on** — metrics, logs and a shell, across all clusters | Prometheus, Grafana, Loki, Headlamp or k9s | Storage growth, and dashboards nobody owns |
 | **Building** — CI that runs in your own clusters | Tekton, Jenkins or Argo Workflows, plus a registry such as Harbor | Runner capacity and upgrade weekends |
@@ -64,9 +69,9 @@ Strip away the product names and a platform team is doing eight jobs. Each has e
 Add virtual machines if you are migrating them (KubeVirt), and the shape is clear.
 
 
-<svg viewBox="0 0 760 196" role="img" aria-label="Eight platform jobs stacked on top of a Kubernetes cluster" style="width:100%;height:auto">
+<svg viewBox="0 0 760 196" role="img" aria-label="Nine jobs: keeping the cluster current, and eight platform jobs on top of it" style="width:100%;height:auto">
 <g font-size="12.5" font-family="inherit">
-<text x="25" y="12" fill="#f9a31a" font-weight="700" font-size="11" letter-spacing="1.2">WHAT YOUR TEAM MAINTAINS</text>
+<text x="25" y="12" fill="#f9a31a" font-weight="700" font-size="11" letter-spacing="1.2">NINE JOBS SOMEONE MUST RUN</text>
 <rect x="25" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="39" y="42" fill="currentColor" font-weight="700">Access</text><text x="39" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">SSO, no VPN</text>
 <rect x="205" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="219" y="42" fill="currentColor" font-weight="700">Visibility</text><text x="219" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">metrics, logs, shell</text>
 <rect x="385" y="22" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="399" y="42" fill="currentColor" font-weight="700">Build</text><text x="399" y="57" fill="currentColor" fill-opacity=".62" font-size="11.5">CI in your clusters</text>
@@ -75,9 +80,9 @@ Add virtual machines if you are migrating them (KubeVirt), and the shape is clea
 <rect x="205" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="219" y="98" fill="currentColor" font-weight="700">Publishing</text><text x="219" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">names, TLS, balancing</text>
 <rect x="385" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="399" y="98" fill="currentColor" font-weight="700">Cross-cluster</text><text x="399" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">services between them</text>
 <rect x="565" y="78" width="170" height="46" rx="6" fill="none" stroke="#f9a31a" stroke-opacity=".65"/><text x="579" y="98" fill="currentColor" font-weight="700">Data</text><text x="579" y="113" fill="currentColor" fill-opacity=".62" font-size="11.5">storage, backup</text>
-<rect x="25" y="140" width="710" height="46" rx="6" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".45"/>
-<text x="43" y="162" fill="currentColor" font-weight="700">Kubernetes, and the operating system under it</text>
-<text x="43" y="178" fill="currentColor" fill-opacity=".62">Mature, standard, and genuinely boring — the part that is already solved</text>
+<rect x="25" y="140" width="710" height="46" rx="6" fill="#f9a31a" fill-opacity=".07" stroke="#f9a31a" stroke-opacity=".65"/>
+<text x="43" y="162" fill="currentColor" font-weight="700">Keeping the cluster current — Kubernetes, and the OS under it</text>
+<text x="43" y="178" fill="currentColor" fill-opacity=".62">Three releases a year, certificates, nodes, patching — a job in its own right</text>
 </g>
 </svg>
 
@@ -85,7 +90,7 @@ Every component above is free to download. **None of them is free to run.** The 
 
 So the useful procurement question is not *"which ingress controller?"*. It is:
 
-> **Which of these eight jobs are we keeping, and which are we buying — and from how many different suppliers?**
+> **Which of these nine jobs are we keeping, and which are we buying — and from how many different suppliers?**
 
 That question has a budget attached. *"Which ingress controller"* does not.
 
@@ -181,7 +186,7 @@ A platform that can be bought and left behind looks like this, bottom to top:
 <svg viewBox="0 0 760 282" role="img" aria-label="Five layers, from servers at the bottom to your apps at the top" style="width:100%;height:auto">
 <g font-size="12.5" font-family="inherit">
 <rect x="20" y="10" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="30" fill="currentColor" font-weight="700">Your apps</text><text x="38" y="45" fill="currentColor" fill-opacity=".62" font-size="11.5">In containers. The VMs that must remain run alongside them.</text>
-<rect x="20" y="62" width="720" height="44" rx="6" fill="#f9a31a" fill-opacity=".07" stroke="#f9a31a" stroke-opacity=".75"/><text x="38" y="82" fill="currentColor" font-weight="700">The platform layer</text><text x="38" y="97" fill="currentColor" fill-opacity=".62" font-size="11.5">The eight jobs above: access, visibility, build, delivery, policy, publishing, cross-cluster, data.</text>
+<rect x="20" y="62" width="720" height="44" rx="6" fill="#f9a31a" fill-opacity=".07" stroke="#f9a31a" stroke-opacity=".75"/><text x="38" y="82" fill="currentColor" font-weight="700">The platform layer</text><text x="38" y="97" fill="currentColor" fill-opacity=".62" font-size="11.5">Eight of the nine jobs above: access, visibility, build, delivery, policy, publishing, cross-cluster, data.</text>
 <rect x="20" y="114" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="134" fill="currentColor" font-weight="700">Kubernetes</text><text x="38" y="149" fill="currentColor" fill-opacity=".62" font-size="11.5">The standard release, with networking and storage in place.</text>
 <rect x="20" y="166" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="186" fill="currentColor" font-weight="700">Operating system</text><text x="38" y="201" fill="currentColor" fill-opacity=".62" font-size="11.5">Built only for Kubernetes — no SSH, upgraded as a whole.</text>
 <rect x="20" y="218" width="720" height="44" rx="6" fill="none" stroke="currentColor" stroke-opacity=".35"/><text x="38" y="238" fill="currentColor" font-weight="700">Servers</text><text x="38" y="253" fill="currentColor" fill-opacity=".62" font-size="11.5">Yours, or dedicated machines in a European cloud.</text>
@@ -296,7 +301,7 @@ Take this into the meeting.
 
 **Scope and ownership**
 - [ ] Classified as services (72xxx), products (48xxx), or both — and agreed with procurement
-- [ ] Each of the eight jobs assigned to exactly one owner
+- [ ] Each of the nine jobs assigned to exactly one owner
 - [ ] The 03:00 test answered for every row
 - [ ] Where the platform runs, and where its management plane runs, both decided
 
@@ -327,11 +332,11 @@ Everything above is usable without us, and we would rather you used it than boug
 
 If it helps to test a draft against someone who will answer plainly, we will read a requirement set and say which requirements narrow your field by accident, or answer an RFI in writing in whatever format you send it. No charge, and no expectation attached.
 
-> **W3T AB**  
+> **W3T AB** · org.nr 559324-8452  
 > Kubernetes, DevOps and platform engineering · Sweden
 >
 > **Email** [info@w3t.se](mailto:info@w3t.se)  
 > **Web** [w3t.se](https://w3t.se) · **Book a call** [w3t.se/book](https://w3t.se/book)  
-> **LinkedIn** [linkedin.com/company/80320606](https://www.linkedin.com/company/80320606)
+> **LinkedIn** [linkedin.com/company/w3t](https://www.linkedin.com/company/w3t)
 
 If you are comparing us with others, the three questions in section 5 are the ones we would want to be asked. Ask them of us too.
