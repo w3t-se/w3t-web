@@ -16,6 +16,7 @@ import { marked } from 'marked';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DIR = path.resolve(here, '../resources/public/guides');
+const ROOT_IMAGES = path.resolve(here, '../resources/public/images');
 
 // playwright-core ships no browser, so point it at one: CHROMIUM_PATH,
 // else the first of the usual locations that exists.
@@ -44,10 +45,13 @@ const escapeHtml = (s) => String(s)
 
 const COPY = {
   en: { kicker: "Buyer's guide", tagline: 'Your Kubernetes, DevOps and operations partner',
-        note: 'Vendor-neutral guidance · Free to share', footer: 'W3T · w3t.se' },
+        note: "A supplier's view · Free to share", footer: 'W3T · w3t.se' },
   sv: { kicker: 'Guide för köpare', tagline: 'Er partner inom Kubernetes, DevOps och drift',
-        note: 'Leverantörsneutral vägledning · Fri att sprida', footer: 'W3T · w3t.se' },
+        note: 'En leverantörs perspektiv · Fri att sprida', footer: 'W3T · w3t.se' },
 };
+
+const LOGO = 'data:image/png;base64,' + (await fs.readFile(
+  path.join(ROOT_IMAGES, 'w3t-wordmark.png'))).toString('base64');
 
 function document_(guide, css, bodyHtml) {
   const c = COPY[guide.lang] ?? COPY.en;
@@ -63,7 +67,7 @@ function document_(guide, css, bodyHtml) {
 </head>
 <body>
 <section class="cover">
-  <div class="wordmark">W3T</div>
+  <img class="wordmark" src="${LOGO}" alt="W3T AB">
   <div class="kicker">${escapeHtml(c.kicker)} · ${new Date(guide.date).getFullYear()}</div>
   <h1>${escapeHtml(guide.title)}</h1>
   <div class="sub">${escapeHtml(guide.subtitle)}</div>

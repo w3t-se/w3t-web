@@ -40,7 +40,10 @@ code{ font-family:var(--font-mono); font-size:8.4pt; background:#f4f4f7; padding
   content:""; position:absolute; right:-40mm; bottom:-80mm; width:150mm; height:150mm;
   border-radius:50%; border:1px solid rgba(255,255,255,.07);
 }
-.wordmark{ font-family:var(--font-logo); font-weight:900; font-size:30pt; color:var(--accent); letter-spacing:.01em; line-height:1; }
+/* The real mark, not Montserrat standing in for it. Sized by height so it
+   tracks the cover's scale; width follows the 1221x345 artwork. */
+.wordmark{ height:11mm; width:39mm; align-self:flex-start; display:block;
+  position:relative; z-index:1; }
 .cover .kicker{
   font-family:var(--font-mono); font-size:8.2pt; letter-spacing:.17em; text-transform:uppercase;
   color:var(--accent); margin:auto 0 9mm; position:relative; z-index:1;

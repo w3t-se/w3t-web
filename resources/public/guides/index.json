@@ -4,12 +4,12 @@
     "lang": "en",
     "langName": "English",
     "alt": "upphandla-kubernetes",
-    "date": "2026-12-27",
+    "date": "2027-01-01",
     "tag": "Guide",
     "title": "Procuring a Kubernetes platform",
-    "subtitle": "How to scope, specify and evaluate a container platform with observability, delivery and middleware — without writing a requirement only your incumbent can meet.",
-    "summary": "A vendor-neutral buyer's guide: the six layers of a platform, requirements that discriminate, Swedish procurement routes, evaluation and exit. With a requirement checklist and an RFI question set to copy.",
-    "pages": 16
+    "subtitle": "How to classify the purchase, decide what you are actually buying, and write requirements that tell suppliers apart — without specifying the part that is already solved.",
+    "summary": "The seven jobs a platform team is quietly carrying, the open-source components behind each, and what it really costs to run them yourself. With Swedish procurement routes, an evaluation method and a one-page checklist.",
+    "pages": 13
   },
   {
     "slug": "upphandla-kubernetes",

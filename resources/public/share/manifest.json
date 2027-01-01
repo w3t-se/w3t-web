@@ -62,7 +62,7 @@
   "/guides/procuring-kubernetes": {
     "kicker": "Guide",
     "title": "Procuring a Kubernetes platform",
-    "sub": "How to scope, specify and evaluate a container platform with observability, delivery and middleware — without writing a requirement only your incumbent can meet."
+    "sub": "How to classify the purchase, decide what you are actually buying, and write requirements that tell suppliers apart — without specifying the part that is already solved."
   },
   "/guides/upphandla-kubernetes": {
     "kicker": "Guide",
