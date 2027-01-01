@@ -47,6 +47,13 @@ const escapeHtml = (s) => String(s)
 // JSON inside <script> must not contain "</script>".
 const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, '\\u003c')}</script>`;
 
+// Where else this company is, for search engines and for LinkedIn itself.
+// Kept in step by hand with the footer's link in src/main/site.cljs.
+export const SAME_AS = [
+  'https://www.linkedin.com/company/80320606',
+  'https://github.com/w3t-se',
+];
+
 export function organization(siteUrl) {
   return {
     '@context': 'https://schema.org',
@@ -54,8 +61,11 @@ export function organization(siteUrl) {
     name: 'W3T',
     legalName: 'W3T AB',
     url: `${siteUrl}/`,
-    logo: `${siteUrl}/images/w3t-white.png`,
+    // The tile, not w3t-white.png: a white wordmark on transparency vanishes
+    // wherever this is shown on a light background, which is most places.
+    logo: `${siteUrl}/images/w3t-logo.png`,
     email: 'info@w3t.se',
+    sameAs: SAME_AS,
   };
 }
 

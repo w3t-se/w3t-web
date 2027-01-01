@@ -125,3 +125,14 @@ test('the head points at that card, large enough for a feed card', () => {
   assert.match(head, /<meta property="og:image:width" content="1200">/);
   assert.match(head, /<meta name="twitter:card" content="summary_large_image">/);
 });
+
+test('the home page tells search engines where else W3T is', () => {
+  const { head } = headFor('/', { siteUrl: 'https://w3t.se', webinars });
+  const ld = JSON.parse(head.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(ld['@type'], 'Organization');
+  assert.ok(ld.sameAs.some((u) => u.includes('linkedin.com/company/')), 'a LinkedIn page');
+  assert.ok(ld.sameAs.some((u) => u.includes('github.com/')), 'a GitHub org');
+  // A white-on-transparent wordmark disappears on the light backgrounds this
+  // logo is shown against, so it must be the tile.
+  assert.match(ld.logo, /w3t-logo\.png$/);
+});

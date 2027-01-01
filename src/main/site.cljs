@@ -286,15 +286,21 @@
          [:p {:class "contact-lines"}
           [:a {:href (str "mailto:" config/email)} config/email]]]])
 
-(defn Footer []
+(def ^:private linkedin "https://www.linkedin.com/company/80320606")
+
+(defn Footer
+  "The year is read from the clock rather than written in: the footer said
+   2026 on the first day of 2027."
+  []
   #jsx [:footer {}
         [:div {:class "wrap"}
-         [:span {} "© 2026 W3T AB"]
+         [:span {} (str "© " (.getFullYear (js/Date.)) " W3T AB")]
          [:span {:class "footer-links"}
           [A {:href "/guides"} "Guides"]
           [A {:href "/blog"} "Blog"]
           [:a {:href "https://w8s.cloud" :target "_blank" :rel "noopener"} "w8s.cloud"]
-          [:a {:href "https://github.com/w3t-se"} "GitHub"]]]])
+          [:a {:href linkedin :target "_blank" :rel "noopener"} "LinkedIn"]
+          [:a {:href "https://github.com/w3t-se" :target "_blank" :rel "noopener"} "GitHub"]]]])
 
 (defn Home []
   #jsx [:<>
