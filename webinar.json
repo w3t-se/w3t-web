@@ -147,7 +147,7 @@
     "langName": "English",
     "altPath": "/webinar",
     "altLangName": "Svenska",
-    "title": "Kubernetes in a Swedish cloud or on your own servers",
+    "title": "Kubernetes in a European cloud or on your own servers",
     "shortTitle": "Kubernetes on your own servers",
     "start": "2027-01-28T16:30:00+01:00",
     "durationMinutes": 45,
@@ -199,7 +199,7 @@
           "Someone who owns upgrades and on-call, with you or with us."
         ]
       ],
-      "note": "Missing something? Then the same setup can run in a Swedish cloud."
+      "note": "Missing something? Then the same setup can run in a European cloud."
     },
     "ui": {
       "pill": "Webinar",

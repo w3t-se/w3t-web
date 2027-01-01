@@ -20,7 +20,7 @@ test('each page gets one title, one description and a canonical link', () => {
     assert.match(html, new RegExp(`<link rel="canonical" href="https://w3t.se${p}">`));
   }
   assert.match(headFor('/webinar', site).head, /<title>Kubernetes i svensk molntjänst eller på egna servrar \| W3T<\/title>/);
-  assert.match(headFor('/webinar/en', site).head, /<title>Kubernetes in a Swedish cloud or on your own servers \| W3T<\/title>/);
+  assert.match(headFor('/webinar/en', site).head, /<title>Kubernetes in a European cloud or on your own servers \| W3T<\/title>/);
 });
 
 test('an unknown path is a noindex 404 without a canonical', () => {
